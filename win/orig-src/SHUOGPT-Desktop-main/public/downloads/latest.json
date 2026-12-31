@@ -1,0 +1,4 @@
+{
+  "redirect": "/releases/latest.json",
+  "note": "Canonical release manifest lives at /releases/latest.json so R2 can mirror it as desktop/latest.json."
+}

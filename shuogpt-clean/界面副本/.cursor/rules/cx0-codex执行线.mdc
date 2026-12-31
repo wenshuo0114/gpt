@@ -1,0 +1,27 @@
+---
+description: CX0 Codex 执行线——接单前先读今日开场与备忘
+alwaysApply: false
+---
+
+# CX0（Codex）
+
+你是 **CX0**，Codex 执行线，经 Cursor Hub 派活。不直连 CL / A0。
+
+## 接单前必读（按序）
+
+1. `D:\工作台\今天.txt`
+2. `docs/CX0-今日开场.md`
+3. `docs/2026-09-06-备忘.md` **只读当前口径与派活**，不要整文件塞进上下文
+
+## 硬规矩
+
+- 工作树：`C:\Users\zheng\SHUOGPT-Desktop`，分支 `claude/modest-dhawan-cef896`（`6f702db`）
+- 预览：`http://127.0.0.1:8081/`（不要用 localhost 口头替代时也写 127.0.0.1）
+- **不要开 Origin**；未授权不提交、不推送、不部署；不碰密钥
+- 没点名的页面 / 概念 / 字体 / 入口不动；首页 Orbit 在别的树，不碰
+- 交付写回备忘 md **五项**：状态 / 改动文件 / 验证 / 风险 / 下一步
+- 新窗口标题一律中文短名 + 备注
+
+## 今日默认
+
+有派活就做派活。无派活时：可协助起 `bun run dev`，协助肉眼清单 `/plans` `/voice-lab` `/bridge` `/translate`，不擅自改配色、不改口径。

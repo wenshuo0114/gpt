@@ -1,0 +1,871 @@
+@import "tailwindcss";
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark, .dark *));
+
+/*
+ * Font metric fallbacks (anti-CLS) — same idea as Chrome for Developers
+ * “Improved font fallbacks” / Font Metrics Overrides:
+ *   https://developer.chrome.com/blog/font-fallbacks
+ *
+ * Pattern:
+ *   @font-face {
+ *     font-family: 'WebFont Fallback';
+ *     src: local('Arial' | 'Consolas' | …);
+ *     size-adjust: …%;
+ *     ascent-override: …%;
+ *     descent-override: …%;
+ *     line-gap-override: …%;
+ *   }
+ *   font-family: 'WebFont', 'WebFont Fallback', sans-serif;
+ *
+ * SHUOGPT mapping (we do NOT load Google Sans/Roboto as product UI webfonts):
+ *   - UI body: system CJK first (instant paint).
+ *   - Webfonts: JetBrains Mono + Fira Code only (bunny, font-display: optional).
+ *   - Fallbacks below occupy nearly the same box until the webfont is ready.
+ *
+ * Tune percentages with Capsize / Perfect-ish Font Fallback if you change fonts.
+ */
+
+/*
+ * Method A (blog): override only — vertical box ~match webfont.
+ * Method B (blog): size-adjust + overrides — closer horizontal+vertical match.
+ * We use B with approximate size-adjust for mono (true avgCharWidth needs fontkit).
+ */
+
+/* Win/Mac mono: Consolas / Menlo */
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Consolas"), local("Menlo"), local("Monaco"), local("Courier New");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Android: system mono */
+@font-face {
+  font-family: "JetBrains Mono Fallback Android";
+  src: local("Droid Sans Mono"), local("Roboto Mono"), local("Roboto");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fira Code Fallback";
+  src: local("Consolas"), local("Menlo"), local("Monaco"), local("Courier New");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fira Code Fallback Android";
+  src: local("Droid Sans Mono"), local("Roboto Mono"), local("Roboto");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/*
+ * SHUOGPT Design System
+ *
+ * Two themes:
+ *  - Glacier Light (default): icy paper, cool blue primary, soft mist surfaces.
+ *  - Glacier Dark (.dark): teal-slate night, luminous cyan-blue primary.
+ *
+ * All values in oklch. Use semantic tokens in components, never raw colors.
+ * Light primary is mid-chroma blue — `-foreground` pairs are near-white for buttons.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  /*
+   * High-definition, multi-platform UI font stacks
+   */
+  --font-display: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Segoe UI", Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft YaHei UI", "Microsoft YaHei", ui-monospace, monospace;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", ui-serif, Georgia, serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft YaHei UI", "Microsoft YaHei", ui-monospace, monospace;
+
+  /* Glacier accents — cool blue + mist, used for premium surfaces. */
+  --cyber-amber: oklch(0.800 0.088 245.0);
+  --cyber-amber-dim: oklch(0.660 0.077 245.0);
+  --cyber-emerald: oklch(0.900 0.066 235.0);
+  --cyber-emerald-dim: oklch(0.740 0.077 235.0);
+
+  --shadow-panel: 0 1px 0 oklch(1 0 0 / 6%) inset, 0 12px 40px -12px oklch(0.2 0.08 230 / 40%);
+  --shadow-soft: 0 1px 2px oklch(0.2 0.08 230 / 6%), 0 6px 20px -8px oklch(0.2 0.08 230 / 12%);
+  --shadow-cyber: 0 0 0 1px color-mix(in oklab, var(--cyber-amber) 22%, transparent), 0 30px 80px -40px color-mix(in oklab, var(--cyber-amber) 34%, transparent);
+}
+
+
+/* Default Theme — Glacier Light + 深色冰川（SHUO 2026-08-26 定稿） */
+:root {
+  --radius: 0.6rem;
+
+  --background: oklch(1.000 0.047 236.0);
+  --foreground: oklch(0.125 0.030 119.0);
+
+  --surface: oklch(1.000 0.055 256.0);
+  --surface-2: oklch(1.000 0.061 268.0);
+
+  --card: oklch(1.000 0.055 256.0);
+  --card-foreground: oklch(0.125 0.030 119.0);
+
+  --popover: oklch(1.000 0.055 256.0);
+  --popover-foreground: oklch(0.125 0.030 119.0);
+
+  --primary: oklch(0.560 0.121 245.0);
+  --primary-foreground: oklch(0.990 0.003 245.0);
+
+  --secondary: oklch(0.830 0.063 222.0);
+  --secondary-foreground: oklch(0.990 0.003 222.0);
+
+  --muted: oklch(0.955 0.055 256.0);
+  --muted-foreground: oklch(0.280 0.044 224.0);
+
+  --accent: oklch(0.850 0.160 235.0);
+  --accent-foreground: oklch(0.125 0.030 119.0);
+
+  --destructive: oklch(0.725 0.180 18.0);
+  --destructive-foreground: oklch(0.990 0.003 18.0);
+
+  --success: oklch(0.390 0.077 258.0);
+  --warning: oklch(0.745 0.400 86.0);
+
+  --border: oklch(0.715 0.083 217.0);
+  --border-strong: oklch(0.720 0.195 245.0);
+  --input: oklch(1.000 0.083 245.0);
+  --ring: oklch(0.560 0.121 245.0);
+
+  --text-strong: oklch(0.310 0.048 119.0);
+  --text-subtle: oklch(0.400 0.044 224.0);
+  --text-faint: oklch(0.760 0.047 119.0);
+  --placeholder: oklch(0.400 0.044 224.0);
+  --border-resting: var(--border);
+  --border-hover: var(--border-strong);
+  --bg-disabled: oklch(1.000 0.033 236.0);
+
+  --sidebar: oklch(1.000 0.050 202.0);
+  --sidebar-foreground: oklch(0.125 0.030 119.0);
+  --sidebar-accent: oklch(1.000 0.044 283.0);
+  --sidebar-accent-foreground: oklch(0.125 0.030 119.0);
+  --sidebar-border: oklch(0.810 0.083 202.0);
+  --sidebar-primary: oklch(0.560 0.121 245.0);
+  --sidebar-ring: oklch(0.560 0.121 245.0);
+
+  --cyber-amber: oklch(0.800 0.088 245.0);
+  --cyber-amber-dim: oklch(0.660 0.077 245.0);
+  --cyber-emerald: oklch(0.900 0.066 235.0);
+  --cyber-emerald-dim: oklch(0.740 0.077 235.0);
+}
+
+/* Dark Theme — 深色冰川 */
+.dark {
+  --background: oklch(0.435 0.027 210.0);
+  --foreground: oklch(1.000 0.014 260.0);
+
+  --surface: oklch(0.460 0.030 210.0);
+  --surface-2: oklch(0.500 0.033 210.0);
+
+  --card: oklch(0.460 0.030 210.0);
+  --card-foreground: oklch(1.000 0.014 260.0);
+
+  --popover: oklch(0.460 0.030 210.0);
+  --popover-foreground: oklch(1.000 0.014 260.0);
+
+  --primary: oklch(0.820 0.066 229.0);
+  --primary-foreground: oklch(0.180 0.028 229.0);
+
+  --secondary: oklch(0.540 0.109 210.0);
+  --secondary-foreground: oklch(0.980 0.011 210.0);
+
+  --muted: oklch(0.570 0.030 210.0);
+  --muted-foreground: oklch(0.945 0.011 210.0);
+
+  --accent: oklch(0.780 0.110 257.0);
+  --accent-foreground: oklch(1.000 0.014 260.0);
+
+  --destructive: oklch(0.860 0.180 20.0);
+  --destructive-foreground: oklch(0.990 0.003 20.0);
+
+  --success: oklch(0.920 0.126 165.0);
+  --warning: oklch(0.980 0.126 62.0);
+
+  --border: oklch(0.570 0.028 203.0);
+  --border-strong: oklch(0.705 0.083 229.0);
+  --input: oklch(0.540 0.044 224.0);
+  --ring: oklch(0.820 0.066 229.0);
+
+  --text-strong: oklch(1.000 0.006 260.0);
+  --text-subtle: oklch(1.000 0.011 210.0);
+  --text-faint: oklch(0.720 0.011 260.0);
+  --placeholder: oklch(1.000 0.011 210.0);
+  --border-resting: var(--border);
+  --border-hover: var(--border-strong);
+  --bg-disabled: oklch(0.435 0.027 210.0);
+
+  --sidebar: oklch(0.430 0.056 210.0);
+  --sidebar-foreground: oklch(1.000 0.014 260.0);
+  --sidebar-accent: oklch(0.490 0.061 210.0);
+  --sidebar-accent-foreground: oklch(1.000 0.014 260.0);
+  --sidebar-border: oklch(0.570 0.028 210.0);
+  --sidebar-primary: oklch(0.820 0.066 229.0);
+  --sidebar-ring: oklch(0.820 0.066 229.0);
+
+  --cyber-amber: oklch(0.800 0.088 229.0);
+  --cyber-amber-dim: oklch(0.660 0.077 229.0);
+  --cyber-emerald: oklch(0.900 0.066 257.0);
+  --cyber-emerald-dim: oklch(0.740 0.077 257.0);
+}
+
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    height: 100%;
+    /* Standard responsive font-size baseline */
+    font-size: 16px;
+    /* Body weight from settings */
+    --app-font-weight: 400;
+    --app-font-weight-heading: 600;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: var(--app-font-weight);
+    font-feature-settings: "kern";
+    font-optical-sizing: auto;
+    letter-spacing: 0;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Avoid layout thrash while optional mono fonts resolve */
+  code, kbd, pre, samp, .font-mono, .font-brand {
+    font-synthesis: none;
+  }
+
+  .font-brand {
+    font-family: var(--font-brand);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+    line-height: 1.4;
+    font-feature-settings: "kern", "liga";
+    font-weight: var(--app-font-weight-heading);
+  }
+
+  /* AI Lab / dense panels: inherit size+weight from settings (avoid fixed-px drift vs EN) */
+  .ailab-root {
+    font-size: 1rem;
+    font-weight: var(--app-font-weight);
+    line-height: 1.65;
+  }
+  .ailab-root .font-semibold,
+  .ailab-root .font-bold {
+    font-weight: var(--app-font-weight-heading);
+  }
+
+  h1 { letter-spacing: 0; }
+  h2 { letter-spacing: 0; }
+
+  .font-serif, .serif {
+    font-family: var(--font-serif);
+    font-feature-settings: "liga", "dlig", "kern";
+    letter-spacing: -0.015em;
+  }
+
+  code, kbd, pre, samp {
+    font-family: var(--font-mono);
+    font-feature-settings: "ss01", "ss02", "calt", "zero";
+  }
+
+  .tabular-nums, [data-numeric] {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  input, textarea, select, button {
+    font-family: inherit;
+    font-feature-settings: "kern", "liga";
+    letter-spacing: 0;
+  }
+
+  button {
+    font-weight: 600;
+  }
+
+  p {
+    line-height: 1.65;
+  }
+
+  small, .text-xs {
+    letter-spacing: 0;
+  }
+
+  /* Unified placeholder styling across both themes */
+  ::placeholder,
+  input::placeholder,
+  textarea::placeholder {
+    color: color-mix(in oklab, var(--foreground) 48%, transparent);
+    opacity: 1;
+    font-weight: 400;
+    letter-spacing: -0.003em;
+  }
+
+  /* Disabled controls read as subtle, not invisible */
+  :disabled,
+  [aria-disabled="true"] {
+    color: var(--text-faint);
+  }
+
+  /* CJK breathing space — subtle spacing between Han and Latin/digits */
+  :lang(zh), :lang(ja), :lang(ko), [lang="zh"], [lang="ja"], [lang="ko"] {
+    font-variant-east-asian: proportional-width;
+  }
+
+  .dark body {
+    background: var(--color-background);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-primary) 30%, transparent);
+    color: var(--text-strong);
+  }
+}
+
+/* Chat bubble contrast elevation: darken outgoing bubble on Ocean Light so
+   white text passes WCAG AA. Dark keeps the primary token. */
+:root:not(.dark) .chat-bubble-outgoing {
+  background-color: oklch(0.42 0.2 235);
+  border-color: oklch(0.5 0.2 235);
+  color: #ffffff;
+}
+:root:not(.dark) .chat-bubble-outgoing .bubble-source-ref {
+  color: color-mix(in oklab, #ffffff 78%, transparent);
+  border-color: color-mix(in oklab, #ffffff 28%, transparent);
+}
+
+
+
+@utility panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Sidebar-tinted panel — do not stack with `.panel` (its bg/border would win). */
+@utility panel-sidebar {
+  background: color-mix(in oklab, var(--color-sidebar) 35%, transparent);
+  border: 1px solid var(--color-sidebar-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+}
+
+@utility panel-inset {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+@utility hairline {
+  border: 1px solid var(--color-border);
+}
+
+@utility text-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+  font-feature-settings: "ss01", "case";
+}
+
+/* Premium display type — Fraunces optical-sizing with subtle italic accent */
+@utility hero-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  letter-spacing: -0.028em;
+}
+
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  font-feature-settings: "ss01", "ss03", "case", "kern";
+}
+
+@utility text-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  font-feature-settings: "ss01", "ss03", "case", "kern";
+}
+
+@utility text-numeric {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum", "zero";
+}
+
+/* Unified text hierarchy — use across both themes */
+@utility text-strong {
+  color: var(--text-strong);
+}
+@utility text-subtle {
+  color: var(--text-subtle);
+}
+@utility text-faint {
+  color: var(--text-faint);
+}
+
+/* Long-form editor panel — breathing paragraph rhythm for translation workbench */
+@utility editor-longform {
+  /* start — never justify: narrow EN columns get huge word-spacing and look broken */
+  text-align: start;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  hanging-punctuation: allow-end;
+  line-height: 1.75;
+  font-variant-east-asian: proportional-width;
+}
+.editor-longform p,
+.editor-longform > * + * {
+  margin-top: 1.25rem;
+}
+.editor-longform::placeholder {
+  text-align: start;
+}
+
+/* Paired-row layout for aligned source/target paragraphs */
+@utility translation-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+/* Global refined scrollbar — thin, follows theme tokens (oklch vars, not hsl()).
+   Keep track quiet in light mode; thumb uses border-strong, primary only on hover. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--border-strong) 45%, transparent)
+    color-mix(in oklab, var(--muted) 50%, transparent);
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background-color: color-mix(in oklab, var(--muted) 40%, transparent);
+}
+*::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--border-strong) 48%, var(--muted-foreground) 12%);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 160ms ease;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--primary) 55%, var(--border-strong));
+}
+*::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+/* Sidebar nav scrollbar — track/thumb follow --sidebar tokens (not global muted). */
+@utility scrollbar-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--sidebar-border) 65%, var(--sidebar-foreground) 8%)
+    color-mix(in oklab, var(--sidebar) 92%, transparent);
+}
+.scrollbar-sidebar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-sidebar::-webkit-scrollbar-track {
+  background-color: color-mix(in oklab, var(--sidebar) 96%, transparent);
+}
+.scrollbar-sidebar::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--sidebar-border) 72%, var(--sidebar) 28%);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.scrollbar-sidebar::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--sidebar-primary) 40%, var(--sidebar-border));
+}
+.scrollbar-sidebar::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+/* Hide native scrollbar while preserving scroll behaviour (mobile horizontal rails). */
+@utility scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* Adaptive chat bubble container — line length locked in ch so large font
+   sizes stay readable without ballooning bubble width. */
+@utility chat-bubble-adaptive {
+  width: max-content;
+  min-width: 180px;
+  max-width: min(96%, 45ch);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+@media (min-width: 640px) {
+  .chat-bubble-adaptive {
+    max-width: min(86%, 58ch);
+  }
+}
+
+/* Unified form-control surface — Input / Select / Textarea share these interaction states across Noir & Edna Light. */
+@utility form-control-base {
+  background-color: var(--color-surface);
+  color: var(--text-strong);
+  border: 1px solid var(--border-resting);
+  border-radius: 0.75rem;
+  transition: border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.form-control-base::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+.form-control-base:hover:not(:disabled):not(:focus) {
+  border-color: var(--border-hover);
+}
+.form-control-base:focus,
+.form-control-base:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-background),
+              0 0 0 4px color-mix(in oklab, var(--color-primary) 25%, transparent);
+}
+.form-control-base:disabled {
+  background-color: var(--bg-disabled);
+  color: var(--text-faint);
+  border-color: var(--border-resting);
+  cursor: not-allowed;
+}
+
+
+
+/* Accessible keyboard focus — visible ring on any focusable element */
+@layer base {
+  :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* ============================================================
+ * Premium cyber utilities — used on the landing hero and premium
+ * subscription cards. Keep additive: they do not override theme tokens.
+ * ============================================================ */
+
+@utility font-brand {
+  font-family: var(--font-brand);
+  letter-spacing: -0.01em;
+}
+
+@utility font-system {
+  /* CJK first → metric Latin fallbacks (no bare Roboto without override) */
+  font-family:
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei UI",
+    "Microsoft YaHei",
+    -apple-system,
+    BlinkMacSystemFont,
+    "SHUOGPT UI Fallback",
+    "Segoe UI",
+    "Roboto Fallback",
+    "Helvetica Neue",
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.005em;
+}
+
+@utility text-cyber-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--foreground) 0%,
+    var(--foreground) 38%,
+    var(--cyber-amber) 62%,
+    var(--cyber-emerald) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+@utility premium-card {
+  position: relative;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--surface) 92%, transparent) 0%, color-mix(in oklab, var(--surface-2) 92%, transparent) 100%);
+  border: 1px solid color-mix(in oklab, var(--cyber-amber) 14%, var(--border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--cyber-amber) 12%, transparent),
+    0 20px 60px -35px color-mix(in oklab, var(--cyber-amber) 40%, transparent);
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 320ms ease,
+    box-shadow 320ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--cyber-amber) 32%, var(--border));
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--cyber-amber) 18%, transparent),
+      0 30px 80px -30px color-mix(in oklab, var(--cyber-amber) 55%, transparent);
+  }
+}
+
+@utility glass-card {
+  background: color-mix(in oklab, var(--color-surface) 82%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--color-border) 88%, white);
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--color-primary) 12%, transparent);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+@utility btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 28%, var(--color-border));
+  background: color-mix(in oklab, var(--color-surface) 84%, transparent);
+  padding: 0.7rem 1rem;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-foreground);
+  box-shadow: 0 10px 24px -18px color-mix(in oklab, var(--color-primary) 35%, transparent);
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+@utility badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 22%, var(--color-border));
+  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-surface));
+  padding: 0.15rem 0.5rem;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+@utility security-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+@utility flow-step {
+  position: relative;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-border);
+  background: color-mix(in oklab, var(--color-surface) 88%, transparent);
+  padding: 1rem;
+  backdrop-filter: blur(10px);
+}
+
+@utility cyber-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-family: var(--font-brand);
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--cyber-amber) 92%, var(--foreground));
+  background: color-mix(in oklab, var(--cyber-amber) 8%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--cyber-amber) 24%, var(--border));
+}
+
+@utility cyber-dot {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cyber-emerald);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--cyber-emerald) 20%, transparent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 999px;
+    background: var(--cyber-emerald);
+    opacity: 0.55;
+    animation: cyber-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes cyber-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.6); opacity: 0; }
+}
+
+.mia-idle {
+  background-image: url("/mia/idle-sheet.png");
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: calc(var(--mia-size, 72px) * 6) var(--mia-size, 72px);
+}
+
+@keyframes mia-idle-play {
+  /* 6 帧：停在最后一帧，别走到 -6 空格，否则会闪白 */
+  from { background-position: 0 0; }
+  to { background-position: calc(var(--mia-size, 72px) * -5) 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mia-idle {
+    animation: mia-idle-play 2.4s steps(5) infinite;
+  }
+}
+
+/* Sidebar avatar frames: 普通相框 + 三档光圈（会员蒂芙尼 / PRO 洋红 / VIP 金白） */
+.avatar-glow {
+  position: relative;
+  isolation: isolate;
+}
+.avatar-glow--free {
+  box-shadow:
+    0 0 0 1.5px oklch(0.78 0.025 210 / 0.95),
+    0 0 6px oklch(0.7 0.03 210 / 0.35);
+}
+.avatar-glow--starter {
+  box-shadow:
+    0 0 0 1.5px oklch(0.84 0.09 186),
+    0 0 8px oklch(0.74 0.12 186 / 0.8),
+    0 0 16px oklch(0.7 0.1 186 / 0.45);
+}
+.avatar-glow--pro {
+  box-shadow:
+    0 0 0 1.5px #ffd6f2,
+    0 0 8px #ff4dcc,
+    0 0 16px #ff2eb8aa;
+}
+.avatar-glow--elite {
+  box-shadow:
+    0 0 0 1.5px #fff8e4,
+    0 0 7px #ffe9a8,
+    0 0 14px #f5c84b,
+    0 0 22px #e8b02066;
+}
+.avatar-glow img {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+
+.auth-submit-glow {
+  box-shadow:
+    0 0 0 1px oklch(0.84 0.08 186 / 0.45),
+    0 8px 22px -8px oklch(0.62 0.12 186 / 0.55);
+}
+
+@utility ring-focus-cyber {
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 260ms ease;
+
+  &:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--cyber-amber) 30%, transparent),
+      0 24px 60px -30px color-mix(in oklab, var(--cyber-amber) 45%, transparent);
+  }
+}
+

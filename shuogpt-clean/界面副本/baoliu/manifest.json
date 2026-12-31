@@ -1,0 +1,17 @@
+[
+  {
+    "file": "SHUOGPT-0.1.0-amd64.deb",
+    "bytes": 75709056,
+    "sha256": "a0e9839189d732c150f89949353b1d4ac166c354537d93eaec119d9e5c1dca4d"
+  },
+  {
+    "file": "SHUOGPT-0.1.0-win32-x64-portable.zip",
+    "bytes": 116203400,
+    "sha256": "ae50c7baef749a3cac35cf9fcfd78b669eebb3f73e4a870be9c3ab0edcdd1e43"
+  },
+  {
+    "file": "SHUOGPT-0.1.0-x86_64.AppImage",
+    "bytes": 109315043,
+    "sha256": "4f3ac1380b5920f359a88c0ebb3598b1dabe33a5a830b9f890bd7981e7be0251"
+  }
+]

@@ -1,0 +1,23 @@
+# SHUO GPT
+
+> SHUO GPT (ai.shuogpt.com) is a secure multilingual workbench for translation, real-time cross-language chat, and official-window integrations across WhatsApp, Telegram, LINE, Signal, Facebook and LinkedIn — the live public product from SHUOGPT.COM.
+
+SHUO GPT pairs a 100-language translation editor with a local-encrypted vault, an AI lab for BYOK models, and auditable protection for individuals, VIPs and teams. The workbench is the public product surface; the admin console at `/admin` is a distinct, protected operations area.
+
+## Pages
+
+- [Workbench](/): Product overview, plans, security architecture, official channels.
+- [Translate](/translate): 100-language editor with tone, persona, glossary and drag-and-drop files.
+- [Live Bridge](/bridge): Real-time bidirectional translation for official chat windows.
+- [Chat](/chat): Multilingual conversation workspace with persona routing.
+- [AI Lab](/ai-lab): Built-in gateway and BYOK panel for third-party models, with setup guides.
+- [Personas](/personas): Reusable personas with system prompts and quick replies.
+- [Apps](/apps): Official-window integrations for WhatsApp, Telegram, LINE, Signal, Facebook, LinkedIn.
+- [History](/history): Searchable translation history with filters by language and timestamp.
+- [Plans](/plans): Free, Starter, Pro and Elite team plans with character quotas.
+- [Security](/security): Local vault, cleanup master, threat scan and encrypted snapshots.
+- [Settings](/settings): UI language, theme, shortcuts, proxy and account controls.
+
+## Optional
+
+- [Sitemap](/sitemap.xml): Machine-readable list of public routes.

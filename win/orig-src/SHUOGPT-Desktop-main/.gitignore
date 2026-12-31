@@ -1,0 +1,70 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+.output
+.vinxi
+.tanstack/**
+.nitro
+/.env
+*.local
+
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# SHUOGPT runtime & Python artifacts
+.cache/
+.pytest_cache/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite
+*.sqlite3
+.shuo_gpt_profiles/
+build/
+out/
+.vite/
+*.exe
+*.msi
+
+# Desktop release artifacts belong in R2 / GitHub Releases, not source history.
+*.AppImage
+*.deb
+*.dmg
+*.zip
+SHUOGPT-*-portable/
+SHUOGPT-linux-x64/
+SHUOGPT-win32-x64/
+electron-release/
+
+# local secrets for IDE handoff (never commit)
+.local-private/
+
+# Official vendor skill dumps (not product). Do not re-add.
+.agents/
+/skills/
+plugins/google-data-skills/
+shuogpt-desktop-scaffold-source-with-make/
+shuogpt-desktop-scaffold-source-with-make.tar.gz

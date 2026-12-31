@@ -1,0 +1,47 @@
+# SHUOGPT local/dev API (演练镜像，勿直接覆盖生产)
+# 本机对外: 8085 → 容器内: 8000
+#
+# 生产 VPS 现网 Partner API 目录历史名：/root/messiah-ai-fanyi（登录/人设/支付，不是对话 Edge）
+#   API 环回: 127.0.0.1:18080 → Caddy → api.shuogpt.com
+# 详见 docs/partner-api-base-links.md
+#
+# 启动:
+#   cp .env.vps.example .env   # 填密钥（勿填已停用的 Messiah Edge）
+#   docker compose up -d --build
+# 健康检查:
+#   curl http://127.0.0.1:8085/health
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: shuogpt-backend:local
+    container_name: shuogpt-api
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SHUOGPT_CHAT_URL: ${SHUOGPT_CHAT_URL:-https://api.deepseek.com/v1}
+      SHUOGPT_CHAT_MODEL: ${SHUOGPT_CHAT_MODEL:-deepseek-v4-flash}
+      # SHUOGPT_CHAT_API_KEY 请写在 .env，不要写进本文件
+      SHUOGPT_CHAT_API_KEY: ${SHUOGPT_CHAT_API_KEY:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SHUOGPT_ADMIN_API_TOKEN: ${SHUOGPT_ADMIN_API_TOKEN:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8085/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

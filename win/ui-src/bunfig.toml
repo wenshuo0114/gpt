@@ -1,0 +1,4 @@
+[install]
+saveTextLockfile = true
+ignoreScripts = true
+minimumReleaseAge = 86400

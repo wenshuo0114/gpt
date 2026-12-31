@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Protected operations console — not part of the public product surface
+Disallow: /admin
+Disallow: /.lovable/
+Disallow: /.mcp/
+Disallow: /.well-known/
+
+Sitemap: https://ai.shuogpt.com/sitemap.xml

@@ -1,0 +1,9 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/api/voice/voices")({
+  server: {
+    handlers: {
+      GET: async () => Response.json({ error: "这一版不接语音克隆" }, { status: 410 }),
+    },
+  },
+});

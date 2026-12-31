@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "product": "SHUOGPT Desktop",
+  "version": "0.1.0",
+  "channel": "preview",
+  "artifact_kind": "scaffold",
+  "published_at": "2026-07-22T03:08:00.000Z",
+  "workbench_url": "https://ai.shuogpt.com",
+  "api_origin": "https://api.shuogpt.com",
+  "notes": [
+    "Current artifacts are desktop scaffold packages, not signed production installers.",
+    "Replace these objects with real EXE/DMG/AppImage packages before public launch.",
+    "Client must verify sha256 before applying an update."
+  ],
+  "files": {
+    "windows": {
+      "name": "shuogpt-desktop-win-0.1.0.tar.gz",
+      "url": "https://ai.shuogpt.com/downloads/shuogpt-desktop-win-0.1.0.tar.gz",
+      "r2_key": "desktop/0.1.0/shuogpt-desktop-win-0.1.0.tar.gz",
+      "sha256": "0b455c44bc42ea0dadc46d8132d68e38b54a0cd89240c768c04e5ec93a4c1af3",
+      "size_bytes": 7461
+    },
+    "macos": {
+      "name": "shuogpt-desktop-mac-0.1.0.tar.gz",
+      "url": "https://ai.shuogpt.com/downloads/shuogpt-desktop-mac-0.1.0.tar.gz",
+      "r2_key": "desktop/0.1.0/shuogpt-desktop-mac-0.1.0.tar.gz",
+      "sha256": "0b455c44bc42ea0dadc46d8132d68e38b54a0cd89240c768c04e5ec93a4c1af3",
+      "size_bytes": 7461
+    },
+    "linux": {
+      "name": "shuogpt-desktop-linux-0.1.0.tar.gz",
+      "url": "https://ai.shuogpt.com/downloads/shuogpt-desktop-linux-0.1.0.tar.gz",
+      "r2_key": "desktop/0.1.0/shuogpt-desktop-linux-0.1.0.tar.gz",
+      "sha256": "0b455c44bc42ea0dadc46d8132d68e38b54a0cd89240c768c04e5ec93a4c1af3",
+      "size_bytes": 7461
+    }
+  }
+}

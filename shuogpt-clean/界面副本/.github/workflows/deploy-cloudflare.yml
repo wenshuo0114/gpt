@@ -1,0 +1,89 @@
+name: Deploy Cloudflare Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      verify_after_deploy:
+        description: "这一份副本不核对旧站点"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+concurrency:
+  group: cloudflare-worker-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy production Worker
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SHUOGPT_CHAT_URL: ${{ vars.SHUOGPT_CHAT_URL }}
+      SHUOGPT_CHAT_MODEL: ${{ vars.SHUOGPT_CHAT_MODEL }}
+      SHUOGPT_CHAT_API_KEY: ${{ secrets.SHUOGPT_CHAT_API_KEY }}
+      VITE_PUBLIC_WORKBENCH_HOST: ${{ vars.VITE_PUBLIC_WORKBENCH_HOST }}
+      VITE_PUBLIC_WWW_HOST: ${{ vars.VITE_PUBLIC_WWW_HOST }}
+      VITE_PUBLIC_API_HOST: ${{ vars.VITE_PUBLIC_API_HOST }}
+      VITE_PUBLIC_STUDIO_HOST: ${{ vars.VITE_PUBLIC_STUDIO_HOST }}
+      VITE_PUBLIC_ADMIN_HOST: ${{ vars.VITE_PUBLIC_ADMIN_HOST }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+
+      - name: Validate required deployment secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "::error::Missing repository secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test -n "${SHUOGPT_CHAT_API_KEY}" || { echo "::error::Missing repository secret SHUOGPT_CHAT_API_KEY"; exit 1; }
+          test -n "${SHUOGPT_CHAT_URL}" || { echo "::error::Missing repository secret SHUOGPT_CHAT_URL (Messiah Edge retired — use OpenAI-compatible URL)"; exit 1; }
+          test -n "${SHUOGPT_CHAT_MODEL}" || { echo "::error::Missing repository secret SHUOGPT_CHAT_MODEL"; exit 1; }
+          echo "Cloudflare and upstream AI secrets are present."
+
+      - name: Apply safe production defaults
+        shell: bash
+        run: |
+          {
+            echo "SHUOGPT_CHAT_URL=${SHUOGPT_CHAT_URL}"
+            echo "SHUOGPT_CHAT_MODEL=${SHUOGPT_CHAT_MODEL}"
+            echo "VITE_PUBLIC_WORKBENCH_HOST=${VITE_PUBLIC_WORKBENCH_HOST:-}"
+            echo "VITE_PUBLIC_WWW_HOST=${VITE_PUBLIC_WWW_HOST:-}"
+            echo "VITE_PUBLIC_API_HOST=${VITE_PUBLIC_API_HOST:-}"
+            echo "VITE_PUBLIC_STUDIO_HOST=${VITE_PUBLIC_STUDIO_HOST:-}"
+            echo "VITE_PUBLIC_ADMIN_HOST=${VITE_PUBLIC_ADMIN_HOST:-}"
+          } >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bunx tsc --noEmit
+
+      - name: Unit tests
+        run: bun run test
+
+      - name: Build Cloudflare output
+        run: bun run build
+
+      - name: Deploy Worker
+        run: echo "这一份副本不部署"

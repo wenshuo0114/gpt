@@ -1,0 +1,25 @@
+name = "shuogpt-api-guard"
+main = "index.js"
+compatibility_date = "2026-08-26"
+workers_dev = false
+
+# 仅 API + studio 跳转；ai.shuogpt.com 由正式站 Worker 承载
+routes = [
+  { pattern = "api.shuogpt.com/*", zone_name = "shuogpt.com" },
+  { pattern = "studio.shuogpt.com/*", zone_name = "shuogpt.com" },
+]
+
+[[ratelimits]]
+name = "PAYMENT_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "AUTH_RATE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "AI_RATE_LIMITER"
+namespace_id = "1003"
+simple = { limit = 30, period = 60 }

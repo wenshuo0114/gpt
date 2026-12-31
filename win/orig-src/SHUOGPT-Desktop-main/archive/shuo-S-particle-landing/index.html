@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="deep-space">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHUO GPT</title>
+<!--
+  SHUO GPT 官网封面
+  渲染核心：整段沿用 shuo_gpt_cinematic_interface (1).html 的流体 S 丝带
+    · 4500 粒子沿 S 曲线向上流动（反重力），首尾环绕
+    · 三段时间轴：1500ms 暗场 → 2500ms 光扫上色 → 2500ms 右移让位
+    · 离屏 16×16 径向渐变贴图做扫描前沿的高光核
+    · focalLength 1100 透视投影 + 极慢的 Y 轴自转
+  三处必要改动（其余照原样）：
+    1. 去掉 cdn.tailwindcss.com —— 原文件没用到任何 Tailwind 类，且断网时会卡住首屏
+    2. 去掉 Google Fonts @import —— 本地双击打开拉不到，会掉字体
+    3. 内联 onclick 改 addEventListener —— 将来上严格 CSP 不用返工
+  另外补上：DPR 适配、粒子数按屏幕自适应、prefers-reduced-motion、手机端布局
+-->
+<style>
+  /* 想换成 Outfit / Google Sans？把字体文件丢进 website/fonts/ 就自动接管；
+     文件不在时浏览器静默回退到下面的系统字体栈，不会报错、不会联网。 */
+  @font-face {
+    font-family: "SHUO Display";
+    src: local("Outfit SemiBold"), local("Google Sans Medium"),
+         url("fonts/Outfit-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "SHUO Display";
+    src: local("Outfit Bold"), local("Google Sans Bold"),
+         url("fonts/Outfit-Bold.woff2") format("woff2");
+    font-weight: 700 900;
+    font-display: swap;
+  }
+
+  :root {
+    /* 显示字：几何无衬线。Bahnschrift 就是 Windows 自带的 DIN Next，
+       比 Segoe UI 硬朗、工程感强，做大标题不塌。 */
+    --font-display: "SHUO Display", "Outfit", "Google Sans",
+                    "Bahnschrift SemiBold", "Bahnschrift",
+                    "Segoe UI Variable Display", "Segoe UI",
+                    "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+    --font-text: "Inter", "Segoe UI Variable Text", "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+    /* 主行动色：标题里 GPT 那个蓝，三主题共用。
+       CTA 是品牌资产，不随主题变色，用户在哪套皮下都认得"这个按钮是入口"。
+       #58B5FF 直接铺白字只有 2.6:1 会发虚，所以渐变由它起、往下收深两档，
+       白字落在 #1F73DA 上是 4.9:1，过 WCAG AA。 */
+    --cta-1: #58B5FF;
+    --cta-2: #1F73DA;
+    --cta-text: #FFFFFF;
+    --cta-glow: rgba(88, 181, 255, 0.46);
+
+    /* 金色闪片：三主题都撒，暗场偏亮、亮场偏赤金才压得住白底 */
+    --gold: #FFD37A;
+
+    --r-sm: 12px;
+    --r-md: 18px;
+    --r-lg: 28px;
+    --border-w: 1px;
+    --focus-w: 2px;
+    --content-max: 1280px;
+    --hero-text-max: 600px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* 三套主题令牌，数值取自 三套主题令牌_2026-07-29.json，切换后结构不动 */
+  html[data-theme="deep-space"] {
+    --bg-base: #03050A;
+    --text-1: #F7FAFF;
+    --text-2: #AEB8C7;
+    --text-inv: #05070B;
+    --accent-1: #58B5FF;
+    --accent-2: #B074FF;
+    --glow: rgba(88, 181, 255, 0.32);
+    --glass: rgba(8, 13, 22, 0.58);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-inner: rgba(255, 255, 255, 0.04);
+    --blur: 30px;
+  }
+  html[data-theme="porcelain-glass"] {
+    --bg-base: #F7F9FB;
+    --text-1: #0B1220;
+    --text-2: #5E6878;
+    --text-inv: #FFFFFF;
+    --accent-1: #5AA7FF;
+    --accent-2: #8C7CFF;
+    --glow: rgba(90, 167, 255, 0.22);
+    --glass: rgba(255, 255, 255, 0.64);
+    --glass-border: rgba(15, 23, 42, 0.08);
+    --glass-inner: rgba(255, 255, 255, 0.82);
+    --blur: 28px;
+  }
+  html[data-theme="shuo-aqua"] {
+    --bg-base: #EAF9F7;
+    --text-1: #073A3A;
+    --text-2: #47706E;
+    --text-inv: #F7FFFE;
+    --accent-1: #2DAFA7;
+    --accent-2: #63D2C8;
+    --glow: rgba(99, 210, 200, 0.28);
+    --glass: rgba(255, 255, 255, 0.58);
+    --glass-border: rgba(7, 58, 58, 0.10);
+    --glass-inner: rgba(255, 255, 255, 0.78);
+    --blur: 28px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg-base);
+    color: var(--text-1);
+    font-family: var(--font-text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .6s var(--ease), color .6s var(--ease);
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    display: block;
+  }
+
+  /* ── 顶栏 ─────────────────────────────────────────────────────────── */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 26px clamp(20px, 8vw, 96px);
+    opacity: 0;
+    animation: fade-in 1.2s var(--ease) .35s forwards;
+  }
+  @keyframes fade-in { to { opacity: 1; } }
+
+  /* ── 品牌标记 ───────────────────────────────────────────────────────
+     形状取自背景那条粒子 S 的同一条中心线：x = -sin(πu)·r，y = u·1.2r。
+     所以标记和画面是同一个形状的两种密度，不是两个不相干的东西。
+     纯矢量：28px 当 favicon、224px 当 App 图标都锐利，三主题自动换色。 */
+  .brandmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-1);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .015em;
+  }
+  .brandmark .word { display: block; }
+  .brandmark .word b {
+    font-weight: 800;
+    color: var(--accent-1);
+  }
+
+  .brandmark .glyph {
+    position: relative;
+    width: 34px; height: 34px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    /* 立体感靠三层：顶光渐变 + 内高光 + 外投影，不是一块平色 */
+    background:
+      linear-gradient(155deg,
+        color-mix(in srgb, var(--accent-1) 26%, var(--glass)),
+        var(--glass) 62%);
+    border: var(--border-w) solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -6px 14px -8px var(--glow),
+      0 6px 18px -8px var(--glow);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+    overflow: hidden;
+    transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+  }
+  /* 斜切高光：鼠标经过时扫一下，玻璃质感的来源 */
+  .brandmark .glyph::after {
+    content: "";
+    position: absolute;
+    inset: -40% -120% -40% -120%;
+    background: linear-gradient(105deg,
+      transparent 40%,
+      color-mix(in srgb, var(--text-1) 16%, transparent) 50%,
+      transparent 60%);
+    transform: translateX(-38%);
+    transition: transform .9s var(--ease);
+  }
+  .brandmark:hover .glyph {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -6px 14px -8px var(--glow),
+      0 10px 24px -8px var(--glow);
+  }
+  .brandmark:hover .glyph::after { transform: translateX(38%); }
+  .brandmark .glyph svg {
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: var(--border-w) solid var(--glass-border);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+  }
+  .theme-dot {
+    width: 30px; height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    border: var(--border-w) solid var(--glass-border);
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .3s var(--ease), border-color .3s var(--ease);
+  }
+  .theme-dot i {
+    width: 15px; height: 15px;
+    border-radius: 999px;
+    display: block;
+  }
+  .theme-dot[data-set="deep-space"]      i { background: linear-gradient(140deg, #111827 35%, #58B5FF); }
+  .theme-dot[data-set="porcelain-glass"] i { background: linear-gradient(140deg, #FFFFFF 40%, #8C7CFF); }
+  .theme-dot[data-set="shuo-aqua"]       i { background: linear-gradient(140deg, #F9FFFE 40%, #63D2C8); }
+  .theme-dot:hover { transform: scale(1.07); }
+  .theme-dot[aria-checked="true"] { border-color: var(--accent-1); }
+
+  /* ── 顶部桥接软件状态栏（仅视觉骨架，不接业务逻辑） ────────────────── */
+  .bridge-status {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 6px 8px 6px 7px;
+    border: var(--border-w) solid var(--glass-border);
+    border-radius: 15px;
+    color: var(--text-1);
+    background: color-mix(in srgb, var(--glass) 88%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      0 10px 28px -18px rgba(0, 0, 0, .42),
+      0 0 20px -10px var(--edge-bloom);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    pointer-events: none;
+  }
+  .bridge-status__app,
+  .bridge-status__device {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bridge-status__app {
+    padding-right: 10px;
+    border-right: 1px solid var(--glass-border);
+  }
+  .bridge-status__logo {
+    width: 29px;
+    height: 29px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    color: #fff;
+    background: linear-gradient(145deg, var(--accent-1), var(--accent-2));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+  }
+  .bridge-status__logo svg,
+  .bridge-status__device svg {
+    display: block;
+  }
+  .bridge-status__copy {
+    display: grid;
+    gap: 1px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .bridge-status__label {
+    color: var(--text-2);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+  .bridge-status__name {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .bridge-status__device {
+    min-height: 29px;
+    padding: 0 8px;
+    color: var(--text-2);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .bridge-status__device svg {
+    color: var(--accent-1);
+  }
+  .bridge-status__online {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: #58D69A;
+    box-shadow: 0 0 0 3px rgba(88, 214, 154, .11);
+  }
+
+  /* ── 左侧主导航栏（仅视觉骨架，不接业务逻辑） ─────────────────────── */
+  .side-nav {
+    position: fixed;
+    z-index: 35;
+    left: clamp(18px, 2.4vw, 34px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 68px;
+    padding: 10px 8px;
+    display: grid;
+    gap: 7px;
+    border: var(--border-w) solid var(--glass-border);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--glass) 88%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      0 18px 46px -28px rgba(0, 0, 0, .52),
+      0 0 24px -12px var(--edge-bloom);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    overflow: hidden;
+  }
+  .side-nav::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -85%;
+    width: 75%;
+    height: 180%;
+    transform: rotate(18deg);
+    background: linear-gradient(90deg,
+      transparent,
+      color-mix(in srgb, var(--text-1) 8%, transparent),
+      transparent);
+    animation: side-nav-sheen 8s var(--ease) 2s infinite;
+    pointer-events: none;
+  }
+  @keyframes side-nav-sheen {
+    0%, 72% { left: -85%; opacity: 0; }
+    78% { opacity: .65; }
+    92%, 100% { left: 140%; opacity: 0; }
+  }
+  .side-nav__item {
+    position: relative;
+    z-index: 1;
+    min-height: 54px;
+    display: grid;
+    place-items: center;
+    gap: 3px;
+    padding: 7px 3px;
+    border-radius: 15px;
+    color: var(--text-2);
+    text-decoration: none;
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      color .28s var(--ease),
+      background-color .28s var(--ease),
+      transform .28s var(--ease);
+  }
+  .side-nav__item svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+  .side-nav__item:hover {
+    color: var(--text-1);
+    background: color-mix(in srgb, var(--glass-inner) 82%, transparent);
+    transform: translateY(-1px);
+  }
+  .side-nav__item[aria-current="page"] {
+    color: var(--text-1);
+    background:
+      linear-gradient(145deg,
+        color-mix(in srgb, var(--accent-1) 18%, transparent),
+        color-mix(in srgb, var(--accent-2) 9%, transparent));
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      0 8px 18px -14px var(--glow);
+  }
+  .side-nav__item[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    width: 3px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--accent-1);
+    box-shadow: 0 0 10px var(--glow);
+  }
+  .side-nav__item:focus-visible {
+    outline: var(--focus-w) solid var(--accent-1);
+    outline-offset: 1px;
+  }
+
+  /* ── 左侧文案层 ───────────────────────────────────────────────────── */
+  #ui-layer {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 8vw, 96px);
+    pointer-events: none;
+  }
+
+  .hero {
+    width: 100%;
+    max-width: var(--hero-text-max);
+    opacity: 0;
+    transform: translateX(-30px);
+    pointer-events: auto;
+    transition: opacity 2s var(--ease), transform 2s var(--ease);
+  }
+  .hero.revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  h1 {
+    margin: 0 0 22px;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6.6vw, 5.75rem);
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: -0.045em;
+  }
+  h1 .gpt {
+    font-weight: 800;
+    color: var(--accent-1);
+  }
+  html[data-theme="deep-space"] h1 .gpt {
+    text-shadow: 0 0 34px var(--glow);
+  }
+
+  .brand-sub {
+    margin: 0 0 46px;
+    max-width: 30em;
+    font-size: clamp(1rem, 1.35vw, 1.1875rem);
+    line-height: 1.62;
+    color: var(--text-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+
+  /* 质感做法：不靠加大阴影，靠"顶亮底暗"的一体化受光 —
+     竖向渐变给体积，1px 内高光当倒角，底部 1px 暗线当厚度，
+     外层两级投影分离"接触影"和"环境光晕"，hover 时一道高光扫过表面。 */
+  .btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 30px;
+    border-radius: 14px;
+    border: var(--border-w) solid transparent;
+    font-family: var(--font-text);
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: .012em;
+    cursor: pointer;
+    text-decoration: none;
+    will-change: transform;
+    transition: transform .34s var(--ease), box-shadow .34s var(--ease),
+                border-color .34s var(--ease);
+  }
+  .btn svg { display: block; }
+
+  /* 扫过表面的高光，只在 hover 时走一趟 */
+  .btn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0; bottom: 0;
+    left: -60%;
+    width: 45%;
+    transform: skewX(-18deg);
+    background: linear-gradient(90deg,
+                transparent,
+                rgba(255, 255, 255, .30) 48%,
+                transparent);
+    opacity: 0;
+    transition: left .62s var(--ease), opacity .3s var(--ease);
+  }
+  .btn:hover::after { left: 118%; opacity: 1; }
+
+  .btn-primary {
+    color: var(--cta-text);
+    background-image:
+      linear-gradient(180deg,
+        rgba(255, 255, 255, .20),
+        rgba(255, 255, 255, .04) 46%,
+        rgba(0, 0, 0, .13)),
+      linear-gradient(118deg, var(--cta-1), var(--cta-2));
+    border-color: rgba(255, 255, 255, .14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .34),
+      inset 0 -1px 0 rgba(0, 0, 0, .22),
+      0 1px 2px rgba(0, 0, 0, .16),
+      0 9px 20px -9px var(--cta-glow),
+      0 20px 44px -20px var(--cta-glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .44),
+      inset 0 -1px 0 rgba(0, 0, 0, .22),
+      0 2px 4px rgba(0, 0, 0, .16),
+      0 16px 30px -12px var(--cta-glow),
+      0 30px 60px -22px var(--cta-glow);
+  }
+
+  .btn-ghost {
+    color: var(--text-1);
+    background-color: var(--glass);
+    background-image: linear-gradient(180deg,
+                      var(--glass-inner),
+                      rgba(127, 127, 127, 0) 58%);
+    border-color: var(--glass-border);
+    backdrop-filter: blur(var(--blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, .06),
+      0 1px 2px rgba(0, 0, 0, .10),
+      0 12px 28px -14px rgba(0, 0, 0, .30);
+  }
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-1);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, .06),
+      0 2px 4px rgba(0, 0, 0, .10),
+      0 20px 40px -18px rgba(0, 0, 0, .34);
+  }
+
+  /* 按下去要有回弹，扁平感多半是缺了这一下 */
+  .btn:active {
+    transform: translateY(1px) scale(.994);
+    transition-duration: .09s;
+  }
+  .btn-primary:active {
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, .26),
+      inset 0 1px 0 rgba(255, 255, 255, .22),
+      0 2px 6px -2px var(--glow);
+  }
+  .btn-ghost:active {
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, .12),
+      inset 0 1px 0 var(--glass-inner);
+  }
+
+  /* ── 玻璃发光毛边 ───────────────────────────────────────────────────
+     一条 1px 的死线是塑料感的来源。真玻璃的边是"截面在导光"：
+     朝光的那侧亮、背光那侧几乎消失。做法是渐变描边 + 遮罩合成，
+     只留下圆角轮廓那一圈，所以边是渐变的而不是均匀的。
+     外面再叠一层极淡的溢光，玻璃片就像自己在发微光。 */
+  .glass-edge {
+    position: relative;
+  }
+  .glass-edge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--edge-grad);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: .9;
+    transition: opacity .34s var(--ease), background .34s var(--ease);
+    pointer-events: none;
+  }
+  .glass-edge:hover::before { opacity: 1; }
+
+  /* 毛边的渐变配方按主题走：深色底靠白光提亮，浅色底靠彩光提纯 */
+  html[data-theme="deep-space"] {
+    --edge-grad: linear-gradient(150deg,
+      rgba(255, 255, 255, .58) 0%,
+      rgba(88, 181, 255, .34) 26%,
+      rgba(255, 255, 255, .05) 52%,
+      rgba(176, 116, 255, .28) 78%,
+      rgba(255, 255, 255, .40) 100%);
+    --edge-bloom: rgba(120, 190, 255, .16);
+  }
+  html[data-theme="porcelain-glass"] {
+    --edge-grad: linear-gradient(150deg,
+      rgba(255, 255, 255, .95) 0%,
+      rgba(90, 167, 255, .40) 28%,
+      rgba(255, 255, 255, .55) 54%,
+      rgba(140, 124, 255, .32) 80%,
+      rgba(255, 255, 255, .90) 100%);
+    --edge-bloom: rgba(90, 167, 255, .13);
+  }
+  html[data-theme="shuo-aqua"] {
+    --edge-grad: linear-gradient(150deg,
+      rgba(255, 255, 255, .92) 0%,
+      rgba(45, 175, 167, .42) 28%,
+      rgba(255, 255, 255, .50) 54%,
+      rgba(99, 210, 200, .38) 80%,
+      rgba(255, 255, 255, .88) 100%);
+    --edge-bloom: rgba(99, 210, 200, .15);
+  }
+
+  /* 玻璃件统一带一层向外的微光，别开太大，否则糊成一片 */
+  .btn-ghost,
+  .theme-switch,
+  .brandmark .glyph {
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, .06),
+      0 1px 2px rgba(0, 0, 0, .10),
+      0 12px 28px -14px rgba(0, 0, 0, .30),
+      0 0 22px -6px var(--edge-bloom);
+  }
+  .btn-ghost:hover {
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, .06),
+      0 2px 4px rgba(0, 0, 0, .10),
+      0 20px 40px -18px rgba(0, 0, 0, .34),
+      0 0 30px -4px var(--edge-bloom);
+  }
+  /* 毛边接管了描边，原来那条实线撤掉，免得两层边打架 */
+  .btn-ghost,
+  .theme-switch,
+  .brandmark .glyph { border-color: transparent; }
+  .btn-ghost:hover { border-color: transparent; }
+
+  .btn:focus-visible,
+  .theme-dot:focus-visible,
+  .brandmark:focus-visible {
+    outline: var(--focus-w) solid var(--accent-1);
+    outline-offset: 3px;
+  }
+
+  /* ── 手机端：丝带升到上半屏，文案落到下半屏 ───────────────────────── */
+  @media (max-width: 767px) {
+    #ui-layer {
+      align-items: flex-end;
+      padding-bottom: 8vh;
+    }
+    .hero { max-width: 100%; }
+    h1 { font-size: clamp(2.35rem, 12vw, 3.25rem); }
+    .brand-sub {
+      margin-bottom: 30px;
+      font-size: 1rem;
+    }
+    .actions { gap: 10px; }
+    .btn { flex: 1 1 auto; min-width: 150px; }
+    .topbar {
+      padding: 16px 20px;
+      align-items: flex-start;
+    }
+    .bridge-status {
+      top: 68px;
+      transform: translateX(-50%);
+      min-height: 38px;
+      max-width: calc(100vw - 32px);
+    }
+    .bridge-status__label,
+    .bridge-status__device span {
+      display: none;
+    }
+    .bridge-status__device {
+      padding: 0 4px;
+    }
+    .side-nav {
+      left: 50%;
+      top: auto;
+      bottom: 14px;
+      width: min(360px, calc(100vw - 28px));
+      transform: translateX(-50%);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3px;
+      padding: 6px;
+      border-radius: 19px;
+    }
+    .side-nav__item {
+      min-height: 50px;
+      font-size: 9px;
+    }
+    .side-nav__item[aria-current="page"]::before {
+      left: 50%;
+      top: -3px;
+      width: 18px;
+      height: 3px;
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ── 减弱动效：静态定格，不做扫描与位移 ───────────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    .topbar { animation: none; opacity: 1; }
+    .hero { transition: none; opacity: 1; transform: none; }
+    .btn:hover, .theme-dot:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <a class="brandmark" href="#top">
+    <span class="glyph glass-edge" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round">
+        <path d="M17 7.5c0-2-2.2-3.2-5-3.2S7 5.6 7 7.6c0 2.3 2.4 3 5 3.9s5 1.6 5 3.9c0 2-2.2 3.3-5 3.3s-5-1.2-5-3.2"/>
+      </svg>
+    </span>
+    SHUO GPT
+  </a>
+
+  <aside class="bridge-status glass-edge" aria-label="桥接软件状态">
+    <div class="bridge-status__app">
+      <span class="bridge-status__logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M6.4 7.2A3.2 3.2 0 0 1 9.6 4h4.8a3.2 3.2 0 0 1 3.2 3.2v9.6a3.2 3.2 0 0 1-3.2 3.2H9.6a3.2 3.2 0 0 1-3.2-3.2V7.2Z"
+                stroke="currentColor" stroke-width="1.7"/>
+          <path d="M9.2 9.2h5.6M9.2 12h5.6M9.2 14.8h3.1"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="bridge-status__copy">
+        <span class="bridge-status__label">当前桥接软件</span>
+        <strong class="bridge-status__name">SHUO Bridge</strong>
+      </span>
+    </div>
+
+    <div class="bridge-status__device" aria-label="设备类型：网页端">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="12" rx="2.3"
+              stroke="currentColor" stroke-width="1.7"/>
+        <path d="M9 20h6M12 17v3" stroke="currentColor"
+              stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <span>网页端</span>
+    </div>
+
+    <span class="bridge-status__online" aria-hidden="true"></span>
+  </aside>
+
+  <div class="theme-switch glass-edge" role="radiogroup" aria-label="切换主题">
+    <button class="theme-dot" data-set="deep-space"      role="radio" aria-checked="true"  aria-label="深空黑主题"><i></i></button>
+    <button class="theme-dot" data-set="porcelain-glass" role="radio" aria-checked="false" aria-label="高定白玻璃主题"><i></i></button>
+    <button class="theme-dot" data-set="shuo-aqua"       role="radio" aria-checked="false" aria-label="SHUO 青主题"><i></i></button>
+  </div>
+</header>
+
+<nav class="side-nav glass-edge" aria-label="主导航">
+  <a class="side-nav__item" href="#top" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m4 10 8-6 8 6v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/>
+    </svg>
+    <span>首页</span>
+  </a>
+  <a class="side-nav__item" href="#top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 5h14v10H9l-4 4V5Z"/>
+      <path d="M9 9h6M9 12h4"/>
+    </svg>
+    <span>对话</span>
+  </a>
+  <a class="side-nav__item" href="#top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 6h10M9 4v2c0 4-2 7-5 9M7 11c1 2 3 4 6 5"/>
+      <path d="m14 20 3-8 3 8M15 17h4"/>
+    </svg>
+    <span>直译</span>
+  </a>
+  <a class="side-nav__item" href="#top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="3"/>
+      <path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"/>
+    </svg>
+    <span>人设</span>
+  </a>
+  <a class="side-nav__item" href="#top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8"/>
+      <path d="M12 8v4l3 2"/>
+    </svg>
+    <span>记录</span>
+  </a>
+</nav>
+
+<div id="ui-layer" role="main">
+  <div class="hero" id="brandText">
+    <h1 id="top">SHUO <span class="gpt">GPT</span></h1>
+    <p class="brand-sub">不仅是款翻译软件，更是全栈式降低了设备使用上的隐私风险。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://ai.shuogpt.com/" id="enterBtn">
+        进入工作台
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h13M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+      <a class="btn btn-ghost glass-edge" href="https://shuogpt.com/" id="appBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v13M7 11l5 5 5-5M5 21h14"/>
+        </svg>
+        下载客户端
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── 主题：三套令牌切换 + 记住选择 ────────────────────────────────── */
+  var THEMES = {
+    "deep-space": {
+      bg: "#03050A",
+      hueTop: 292, hueSpan: 104,     /* 品红 → 青，跨度加大，色彩更分明 */
+      sat: 100, light: 66,
+      /* 亮场混色：叠加发光，颜色会自然堆到高饱和高明度 */
+      blend: "lighter",
+      /* 溢光核：每颗粒子外再罩一圈光，整条丝带才"通透"而不是"沙粒" */
+      coreGlow: 0.26, coreScale: 3.2,
+      hotLight: 22,                  /* 鼠标附近再提亮的档位（百分点） */
+      alphaOn: 0.92, alphaOff: 0.2,
+      dim: "#0f172a",
+      glowOn: true,
+      /* 金箔闪片 + 星云内的星光。两者都不参与上面的主混色，
+         而是攒到 drawSparks 里单独画，见那边的注释。 */
+      spark: { rgb: "255, 213, 128", core: "255, 250, 236",
+               halo: "warm",  blend: "lighter", alpha: 1.00, haloK: 1.00 },
+      nstar: { rgb: "236, 246, 255", core: "255, 255, 255",
+               halo: "white", blend: "lighter", alpha: 1.00, haloK: 1.00 },
+      /* 会呼吸的星野 + 流星，只有深空黑开 */
+      starsOn: true
+    },
+    "porcelain-glass": {
+      bg: "#F7F9FB",
+      hueTop: 272, hueSpan: 86,      /* 紫 → 蓝青，跨度拉开 */
+      sat: 100, light: 56,
+      /* 白底一律走 source-over。multiply 全屏混色要浏览器逐像素读回目标缓冲，
+         直接掉出 GPU 快路径 —— 这是上一版卡的主因之一，不值那点浓度。 */
+      blend: "source-over",
+      coreGlow: 0, coreScale: 0,
+      hotLight: -14,                 /* 白底反过来：鼠标附近压深才显形 */
+      alphaOn: 0.82, alphaOff: 0.16,
+      dim: "#b9c6d8",
+      glowOn: false,
+      /* 亮底上的"金"不能靠面积，只能靠尺寸。暗黄一摊开就是土黄（上一版那块
+         脏斑就是大暖光晕干的），所以这里：不要光晕、片身缩到一粒、颜色往
+         红铜偏（28° 而不是 36°，脱离橄榄/卡其区），亮芯提供金属感。 */
+      spark: { rgb: "214, 108, 12", core: "255, 226, 158",
+               halo: "none", blend: "source-over", alpha: 0.9, haloK: 0,
+               body: 1.15, coreK: 1.05 },
+      /* 白底上不存在"会发光的星"——光在白纸上是没有对比的。
+         这里靠高饱和深色玻璃点的一闪来读作星光，方向是往深处走。 */
+      nstar: { rgb: "40, 48, 108", core: "126, 100, 240",
+               halo: "none", blend: "source-over", alpha: 0.92, haloK: 0,
+               body: 1.25, coreK: 1.0 },
+      starsOn: false
+    },
+    "shuo-aqua": {
+      bg: "#EAF9F7",
+      hueTop: 214, hueSpan: 66,      /* 蓝 → SHUO 青，跨度拉开 */
+      sat: 100, light: 48,
+      blend: "source-over",          /* 同白底逻辑：不用 multiply，见上 */
+      coreGlow: 0, coreScale: 0,
+      hotLight: -12,                 /* 压深提纯 */
+      alphaOn: 0.8, alphaOff: 0.16,
+      dim: "#9ac8c3",
+      glowOn: false,
+      /* 青底上更要躲开黄绿：黄+青底＝土。往红铜推，冷底上才跳得出来 */
+      spark: { rgb: "206, 98, 16", core: "255, 220, 150",
+               halo: "none", blend: "source-over", alpha: 0.9, haloK: 0,
+               body: 1.15, coreK: 1.05 },
+      nstar: { rgb: "4, 62, 74", core: "10, 150, 152",
+               halo: "none", blend: "source-over", alpha: 0.92, haloK: 0,
+               body: 1.25, coreK: 1.0 },
+      starsOn: false
+    }
+  };
+  var ORDER = ["deep-space", "porcelain-glass", "shuo-aqua"];
+  var STORE_KEY = "shuogpt.theme";
+
+  var root = document.documentElement;
+  var dots = Array.prototype.slice.call(document.querySelectorAll(".theme-dot"));
+  var themeName = "deep-space";
+  var T = THEMES[themeName];
+
+  function applyTheme(name) {
+    if (!THEMES[name]) { name = ORDER[0]; }
+    themeName = name;
+    T = THEMES[name];
+    root.setAttribute("data-theme", name);
+    dots.forEach(function (d) {
+      d.setAttribute("aria-checked", d.dataset.set === name ? "true" : "false");
+    });
+    try { localStorage.setItem(STORE_KEY, name); } catch (e) { /* 隐私模式忽略 */ }
+    if (reduce) { drawFrame(FREEZE_AT); }   /* 静态模式下要手动重绘一次 */
+  }
+
+  dots.forEach(function (d) {
+    d.addEventListener("click", function () { applyTheme(d.dataset.set); });
+  });
+
+  /* 两个入口先占位，不假装已经接上后端 */
+  ["enterBtn", "appBtn"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      console.info("[SHUO GPT] " + id + " 尚未接线");
+    });
+  });
+
+  /* ── 流体 S 丝带：整段沿用原 cinematic 渲染器 ─────────────────────── */
+  var canvas = document.getElementById("stage");
+  var ctx = canvas.getContext("2d", { alpha: false });
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var width = 0, height = 0, centerX = 0, centerY = 0, dpr = 1;
+  var particles = [];
+  var NUM_PARTICLES = 4500;
+
+  var SEQ_IDLE_DUR  = 1500;   /* 暗场：只见极淡的流动骨架 */
+  var SEQ_SWEEP_DUR = 2500;   /* 光扫由下往上，扫过即上色 */
+  var SEQ_MOVE_DUR  = 2500;   /* 图形右移，左侧文案浮现 */
+  var FREEZE_AT     = SEQ_IDLE_DUR + SEQ_SWEEP_DUR + SEQ_MOVE_DUR + 400;
+
+  var focalLength = 1100;
+  var rotX = 0, rotY = 0;
+  var textRevealed = false;
+  var brandText = document.getElementById("brandText");
+  var TAU = Math.PI * 2;
+
+  /* ── 鼠标引力场 ────────────────────────────────────────────────────
+     mx/my 是平滑后的引力中心（不直接用原始坐标，否则甩鼠标时流体会
+     一跳一跳）；gravAmt 是引力强度的淡入淡出，指针离开时缓慢归零，
+     丝带自己荡回去；gravDir 默认 +1 吸引，按住鼠标翻成 -1 变排斥。   */
+  var mxRaw = 0, myRaw = 0;      /* 原始指针位置 */
+  var mx = 0, my = 0;            /* 平滑跟随后的引力中心 */
+  var gravTarget = 0;            /* 目标强度：指针在场内 1，离开 0 */
+  var gravAmt = 0;               /* 当前强度，逐帧逼近 gravTarget */
+  var gravDir = 1;               /* +1 吸引，-1 排斥（按住左键） */
+  var hasPointer = false;
+  var GRAV_R = 320;              /* 影响半径（屏幕像素） */
+  var GRAV_R2 = GRAV_R * GRAV_R;
+  var GRAV_MAX = 74;             /* 中心处最大位移（屏幕像素） */
+  var hotBoost = 0;              /* 当前粒子受牵动的强度，用来同步提亮 */
+
+  /* 指针接线：pointer 系列事件一套覆盖鼠标 / 触控板 / 触屏。
+     减弱动效下整个引力场不挂，省得给晕动症用户加负担。 */
+  if (!reduce) {
+    window.addEventListener("pointermove", function (ev) {
+      mxRaw = ev.clientX;
+      myRaw = ev.clientY;
+      if (!hasPointer) {           /* 第一次进场别从 (0,0) 飞过来 */
+        mx = mxRaw; my = myRaw;
+        hasPointer = true;
+      }
+      gravTarget = 1;
+    }, { passive: true });
+
+    window.addEventListener("pointerleave", function () { gravTarget = 0; }, { passive: true });
+    window.addEventListener("pointercancel", function () { gravTarget = 0; }, { passive: true });
+    /* 按住＝把流体推开，松手＝重新吸拢，一次交互给两种手感 */
+    window.addEventListener("pointerdown", function () { gravDir = -1; }, { passive: true });
+    window.addEventListener("pointerup",   function () { gravDir =  1; }, { passive: true });
+  }
+
+  /* ── 离屏贴图 ───────────────────────────────────────────────────────
+     每帧现算径向渐变会把 CPU 吃光，所以所有光晕都预烘到小画布上复用。
+     makeHalo 的 tight 参数决定光晕的"收束度"：值越大，中心越实、边缘
+     衰减越快，看着就越像一个清晰的亮点而不是一团模糊的雾。
+  ------------------------------------------------------------------- */
+  function makeHalo(rgb, tight, size) {
+    var c = document.createElement("canvas");
+    c.width = c.height = size;
+    var g2 = c.getContext("2d");
+    var h = size / 2;
+    var gr = g2.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, "rgba(" + rgb + ",1)");
+    /* 用幂函数压出陡峭的衰减曲线，中心那一小块几乎是实心的 */
+    for (var s = 1; s <= 8; s++) {
+      var x = s / 8;
+      gr.addColorStop(x, "rgba(" + rgb + "," + Math.pow(1 - x, tight).toFixed(4) + ")");
+    }
+    g2.fillStyle = gr;
+    g2.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  /* 扫描前沿的发光核（沿用原来的柔光，扫光需要的是弥散感） */
+  var dotCanvas = makeHalo("255,255,255", 1.6, 16);
+  /* 闪片与星光用的收束光晕：tight 拉到 3.4，出"清晰的一点"而不是"一团" */
+  var haloWarm  = makeHalo("255,214,140", 3.4, 32);
+  var haloWhite = makeHalo("255,255,255", 3.4, 32);
+  function haloOf(kind) {
+    return kind === "warm" ? haloWarm : (kind === "white" ? haloWhite : null);
+  }
+
+  /* 流体密度定在 4500，不再按屏幕面积缩水 */
+  function targetCount() { return 4500; }
+
+  /* 闪片 / 星星的延迟绘制缓冲：主循环只往里攒，循环结束后统一出图。
+     对象复用，不每帧新建，否则 4500 粒子的规模下 GC 会抖。 */
+  var sparkBuf = [];
+  var sparkN = 0;
+
+  /* ── 颜色分桶 ───────────────────────────────────────────────────────
+     色相是连续的，但人眼分不出 4 度以内的差别。所以把色相切成 24 档、
+     鼠标提亮切成 4 档，一共 96 个桶。每桶的颜色和透明度是固定的，
+     于是每帧最多只切 96 次画笔状态，而不是 4500 次。
+     颜色字符串在启动时一次性烘好，运行时零字符串分配。
+  ------------------------------------------------------------------- */
+  var HUE_BINS = 24, HOT_TIERS = 4, NBUCKET = HUE_BINS * HOT_TIERS;
+  var bkt = new Array(NBUCKET), bktLen = new Array(NBUCKET);
+  for (var bi = 0; bi < NBUCKET; bi++) { bkt[bi] = []; bktLen[bi] = 0; }
+  /* 暗粒和溢光核各自同色同透明度，一个桶就够 */
+  var dimArr = [], dimLen = 0;
+  var glowArr = [], glowLen = 0;
+  /* 扫描前沿的高光也要分档批量画：开场那两秒半，扫描带里同时有六七百颗，
+     逐颗设一次 globalAlpha 再 drawImage 就是"一打开最卡"的那段。
+     透明度切成 4 档，一帧最多 4 次状态切换。 */
+  var SWEEP_TIERS = 4;
+  var swArr = new Array(SWEEP_TIERS), swLen = new Array(SWEEP_TIERS);
+  for (var si = 0; si < SWEEP_TIERS; si++) { swArr[si] = []; swLen[si] = 0; }
+
+  /* 把某套主题的 96 个桶色预先算成字符串，挂在主题对象上备用 */
+  function buildPalette(th) {
+    var pal = new Array(NBUCKET), pa = new Array(HOT_TIERS);
+    for (var ht = 0; ht < HOT_TIERS; ht++) {
+      var hot = HOT_TIERS === 1 ? 0 : ht / (HOT_TIERS - 1);
+      var a = th.alphaOn * (1 + hot * 0.45);
+      pa[ht] = a > 1 ? 1 : a;
+      for (var hb = 0; hb < HUE_BINS; hb++) {
+        /* 取每档的中点色相，避免整档偏向一边 */
+        var hue = th.hueTop - (((hb + 0.5) / HUE_BINS) * th.hueSpan);
+        var li = th.light + hot * th.hotLight;
+        if (li < 4) { li = 4; } else if (li > 96) { li = 96; }
+        pal[ht * HUE_BINS + hb] = "hsl(" + hue.toFixed(1) + "," +
+                                  th.sat + "%," + li.toFixed(1) + "%)";
+      }
+    }
+    th._pal = pal;
+    th._pa = pa;
+  }
+  ORDER.forEach(function (n) { buildPalette(THEMES[n]); });
+
+  function createGeometry() {
+    particles = [];
+    for (var i = 0; i < NUM_PARTICLES; i++) {
+      particles.push({
+        t: (Math.random() * 2.2) - 1.1,          /* 沿 S 曲线的初始位置 */
+        v: (Math.random() * 2) - 1,              /* 横跨丝带的展开量 */
+        noiseX: (Math.random() - 0.5) * 10,
+        noiseY: (Math.random() - 0.5) * 10,
+        noiseZ: (Math.random() - 0.5) * 10,
+        noisePhase: Math.random() * Math.PI * 2, /* 各自呼吸，不同步 */
+        speedOffset: Math.random() * 0.0003 + 0.0001,
+        /* 细腻度：颗粒放小、跨度拉开。大部分是很细的尘，少数几颗略大，
+           近大远小再叠上透视，才有"层层叠叠的粉尘"而不是"一片方块" */
+        baseSize: (Math.random() < 0.82
+                    ? Math.random() * 0.55 + 0.35      /* 细尘：0.35–0.90 */
+                    : Math.random() * 0.9  + 0.9),     /* 粗粒：0.90–1.80 */
+        /* 约 4% 的粒子是金箔闪片：各自的闪烁相位和频率都不同，
+           所以看上去是零星几点在丝带里翻面反光，不是一起亮一起暗 */
+        gold: Math.random() < 0.045,
+        /* 星云里的星：约 1.6% 的粒子当成"嵌在流体里的星星"，比闪片更亮更
+           收束，闪的节奏也更慢更长，跟金箔的短促脆闪区分得开 */
+        nstar: Math.random() < 0.016,
+        glPhase: Math.random() * Math.PI * 2,
+        glSpeed: Math.random() * 0.0022 + 0.0006,
+        glSharp: Math.random() * 5 + 3,         /* 次方越高，闪得越短促 */
+        /* 星云内星光走另一套节奏：更慢（速度约为闪片的三分之一）、
+           更缓（次方低，亮峰拉长），所以它"呼吸"，闪片"打火花" */
+        nsPhase: Math.random() * Math.PI * 2,
+        nsSpeed: Math.random() * 0.0007 + 0.00022,
+        nsSharp: Math.random() * 1.6 + 1.4,
+        nsSize: Math.random() * 0.9 + 1.1,      /* 星比周围的尘略大一点 */
+        /* 每颗粒子对鼠标的敏感度不同：流体才是"被牵动"而不是整块平移 */
+        pull: Math.random() * 0.75 + 0.45
+      });
+    }
+  }
+
+  /* ── 会呼吸的星野：大小、频率、时长、相位全部独立随机 ────────────────
+     每颗星有自己的周期 period 和一个"亮窗" duty：只在周期里的一小段
+     时间内渐亮渐暗，其余时间维持底光。period 不同 + 起始偏移不同，
+     所以永远不会出现整片同步闪烁。
+  ------------------------------------------------------------------- */
+  var stars = [];
+  function createStars() {
+    stars = [];
+    var n = Math.round(Math.min(260, (width * height) / 7200));
+    for (var i = 0; i < n; i++) {
+      var big = Math.random() < 0.12;          /* 少数几颗明显更大 */
+      stars.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: big ? (Math.random() * 1.1 + 1.0) : (Math.random() * 0.7 + 0.35),
+        base: Math.random() * 0.16 + 0.05,     /* 不闪时的底光 */
+        peak: Math.random() * 0.55 + (big ? 0.42 : 0.22),
+        period: Math.random() * 7200 + 2600,   /* 2.6s ～ 9.8s 各不相同 */
+        duty: Math.random() * 0.34 + 0.12,     /* 亮窗占周期的比例 = 时长不同 */
+        offset: Math.random() * 12000,         /* 异步：起点各自错开 */
+        /* 大星偶尔带一点冷色温，不是全白。色号只有两种，建星时就存成成品
+           字符串，运行时不再拼 —— 逐帧拼 rgba() 是同一类浪费，规模小而已 */
+        cool: Math.random() < 0.22,
+        spike: big && Math.random() < 0.5      /* 个别亮星画十字光芒 */
+      });
+    }
+  }
+
+  var STAR_WARM = "rgb(255, 255, 255)";
+  var STAR_COOL = "rgb(214, 232, 255)";
+
+  function drawStars(elapsed) {
+    /* 按色温分两遍：画笔颜色一遍只设一次。透明度仍逐颗变，那是这效果的本体 */
+    for (var pass = 0; pass < 2; pass++) {
+      var cool = pass === 1;
+      var col = cool ? STAR_COOL : STAR_WARM;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 0.6;
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        if (!!s.cool !== cool) { continue; }
+        var ph = ((elapsed + s.offset) % s.period) / s.period;   /* 0→1 */
+        var a = s.base;
+        if (ph < s.duty) {
+          /* 亮窗内走一条 sin 半波：渐亮到峰值再渐暗，收尾干净 */
+          a = s.base + Math.sin((ph / s.duty) * Math.PI) * s.peak;
+        }
+        ctx.globalAlpha = a > 1 ? 1 : a;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, TAU);
+        ctx.fill();
+
+        /* 峰值附近才长出十字光芒，平时收起来 */
+        if (s.spike && a > s.base + s.peak * 0.55) {
+          var len = s.r * 7 * ((a - s.base) / s.peak);
+          ctx.globalAlpha = (a - s.base) * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(s.x - len, s.y); ctx.lineTo(s.x + len, s.y);
+          ctx.moveTo(s.x, s.y - len); ctx.lineTo(s.x, s.y + len);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── 流星：随机间隔、随机位置、随机角度，一次只走一颗 ──────────────── */
+  var meteor = null;
+  var nextMeteorAt = 4000 + Math.random() * 7000;
+
+  function updateMeteor(elapsed, dt) {
+    if (!meteor) {
+      if (elapsed > nextMeteorAt) {
+        var fromLeft = Math.random() < 0.5;
+        var ang = (Math.random() * 0.30 + 0.16) * Math.PI;   /* 斜下方 */
+
+        /* 速度差得拉开才像真的：三档随机，慢的能有快的六分之一。
+           平方一下让分布偏向慢速——快到拖尾的那种是少数。 */
+        var roll = Math.random();
+        var spd;
+        if (roll < 0.34)      { spd = 0.16 + Math.random() * 0.20; }  /* 悠悠飘过 */
+        else if (roll < 0.82) { spd = 0.40 + Math.random() * 0.45; }  /* 常见 */
+        else                  { spd = 0.95 + Math.random() * 0.85; }  /* 一闪而过 */
+
+        meteor = {
+          x: fromLeft ? -60 : width + 60,
+          y: Math.random() * height * 0.55,
+          vx: (fromLeft ? 1 : -1) * spd,
+          vy: Math.sin(ang) * spd * (Math.random() * 0.30 + 0.34),
+          life: 0,
+          /* 慢的活得久，快的一闪就没：慢星能飘四五秒 */
+          span: (Math.random() * 500 + 620) / Math.max(0.22, spd * 0.85),
+          /* 尾巴长度跟速度挂钩，慢星几乎只是个亮点在移动 */
+          len: (Math.random() * 60 + 34) + spd * 110,
+          w: 0.75 + spd * 0.55
+        };
+        /* 下一颗要等 6～20 秒，所以是"时不时"来一颗，不是连成串 */
+        nextMeteorAt = elapsed + 6000 + Math.random() * 14000;
+      }
+      return;
+    }
+
+    meteor.life += dt;
+    meteor.x += meteor.vx * dt;
+    meteor.y += meteor.vy * dt;
+
+    if (meteor.life > meteor.span ||
+        meteor.y > height + 80 || meteor.x < -160 || meteor.x > width + 160) {
+      meteor = null;
+      return;
+    }
+
+    /* 头尾都淡出，中段最亮 */
+    var k = meteor.life / meteor.span;
+    var fade = Math.sin(k * Math.PI);
+    var d = Math.sqrt(meteor.vx * meteor.vx + meteor.vy * meteor.vy) || 1;
+    var tx = meteor.x - (meteor.vx / d) * meteor.len;
+    var ty = meteor.y - (meteor.vy / d) * meteor.len;
+
+    var g = ctx.createLinearGradient(meteor.x, meteor.y, tx, ty);
+    g.addColorStop(0,    "rgba(255, 252, 240, " + (0.92 * fade) + ")");
+    g.addColorStop(0.22, "rgba(255, 226, 168, " + (0.52 * fade) + ")");
+    g.addColorStop(1,    "rgba(255, 226, 168, 0)");
+    ctx.strokeStyle = g;
+    ctx.lineWidth = meteor.w;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(meteor.x, meteor.y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    /* 头部小亮点 */
+    ctx.globalAlpha = fade;
+    ctx.drawImage(dotCanvas, meteor.x - 7, meteor.y - 7, 14, 14);
+    ctx.globalAlpha = 1;
+  }
+
+  function resize() {
+    width  = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.round(width  * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width  = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    centerX = width / 2;
+    centerY = height / 2;
+
+    var want = targetCount();
+    if (Math.abs(want - NUM_PARTICLES) > 300 || particles.length === 0) {
+      NUM_PARTICLES = want;
+      createGeometry();
+    }
+    /* 星野按屏幕坐标存的，尺寸一变必须重撒，否则星星会挤在旧区域 */
+    createStars();
+    if (reduce) { drawFrame(FREEZE_AT); }
+  }
+
+  function drawFrame(elapsed, dt) {
+    ctx.fillStyle = T.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    /* 星野与流星画在最底层，只有深空黑开；丝带随后覆在上面 */
+    if (T.starsOn) {
+      if (stars.length === 0) { createStars(); }
+      drawStars(elapsed);
+      updateMeteor(elapsed, dt || 16);
+    }
+
+    var progressSweep = 0;
+    var progressMove = 0;
+
+    if (elapsed > SEQ_IDLE_DUR) {
+      progressSweep = Math.min(1, (elapsed - SEQ_IDLE_DUR) / SEQ_SWEEP_DUR);
+    }
+    if (elapsed > (SEQ_IDLE_DUR + SEQ_SWEEP_DUR)) {
+      progressMove = Math.min(1, (elapsed - (SEQ_IDLE_DUR + SEQ_SWEEP_DUR)) / SEQ_MOVE_DUR);
+      if (!textRevealed && progressMove > 0.1) {
+        brandText.classList.add("revealed");
+        textRevealed = true;
+      }
+    }
+
+    /* 极慢的整体自转 */
+    rotY -= 0.0015;
+    rotX = Math.sin(elapsed * 0.0003) * 0.1;
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+    /* 布局位移：桌面右移 25% 给文案让位，手机改为上移 */
+    var easeOutMove = progressMove === 1 ? 1 : 1 - Math.pow(2, -10 * progressMove);
+    var isMobile = width < 768;
+    var currentOffsetX = (isMobile ? 0 : width * 0.25) * easeOutMove;
+    var currentOffsetY = (isMobile ? -height * 0.25 : 0) * easeOutMove;
+
+    var radius = Math.min(width, height) * 0.28;
+    var sweepRadius = radius * 1.5;
+    var sweepStart = sweepRadius * 2;
+    var sweepEnd = -sweepRadius * 2;
+    var currentSweepY = sweepStart - ((sweepStart - sweepEnd) * progressSweep);
+
+    var globalScale = 1 + Math.sin(elapsed * 0.0008) * 0.03;   /* 呼吸 */
+
+    /* 引力中心平滑跟随 + 强度淡入淡出。
+       用 dt 归一化的插值系数，这样在 30fps 和 144fps 上手感一致。 */
+    var k = 1 - Math.pow(0.0016, (dt || 16) / 1000);
+    mx += (mxRaw - mx) * k;
+    my += (myRaw - my) * k;
+    var ka = 1 - Math.pow(0.02, (dt || 16) / 1000);
+    gravAmt += (gravTarget - gravAmt) * ka;
+
+    /* 闪片缓冲每帧从头填：数组本身留着复用，不重新分配，省 GC */
+    sparkN = 0;
+
+    /* 亮场混色：深色主题叠加发光，白底主题正片叠底，都能把颜色堆浓 */
+    ctx.globalCompositeOperation = T.blend;
+
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+
+      /* 1. 沿路径向上流动（负号即反重力），到头环绕 */
+      var range = 2.2;
+      var tFlow = p.t - (elapsed * p.speedOffset);
+      tFlow = ((tFlow + 1.1) % range + range) % range - 1.1;
+
+      /* S 曲线本体 */
+      var py = tFlow * (radius * 1.2);
+      var px = -Math.sin(tFlow * Math.PI) * radius;
+      var pz =  Math.cos(tFlow * Math.PI) * (radius * 0.5);
+
+      /* 沿法线展开成带，并按 t 扭转出丝带的正反面 */
+      var twist = tFlow * Math.PI * 0.8;
+      var ribbonWidth = radius * 0.4;
+      var widthOffsetX = Math.cos(twist) * (p.v * ribbonWidth);
+      var widthOffsetZ = Math.sin(twist) * (p.v * ribbonWidth);
+
+      /* 2. 有机波动，像在水里起伏 */
+      var waveTime = elapsed * 0.0008 + p.noisePhase;
+      var waveX = Math.sin(waveTime) * 12 + Math.cos(py * 0.01 + waveTime) * 8;
+      var waveY = Math.cos(waveTime * 0.9) * 8;
+      var waveZ = Math.sin(waveTime * 1.1) * 12 + Math.sin(px * 0.01 - waveTime) * 8;
+
+      var finalX = (px + widthOffsetX + p.noiseX + waveX) * globalScale;
+      var finalY = (py + p.noiseY + waveY) * globalScale;
+      var finalZ = (pz + widthOffsetZ + p.noiseZ + waveZ) * globalScale;
+
+      /* 3. 三维相机旋转 */
+      var y1 = finalY * cosX - finalZ * sinX;
+      var z1 = finalY * sinX + finalZ * cosX;
+      var x2 = finalX * cosY + z1 * sinY;
+      var z2 = -finalX * sinY + z1 * cosY;
+
+      /* 4. 投影落屏 */
+      if (z2 <= -focalLength) { continue; }
+      var scale = focalLength / (focalLength + z2);
+      var drawX = centerX + currentOffsetX + x2 * scale;
+      var drawY = centerY + currentOffsetY + y1 * scale;
+      var drawSize = p.baseSize * scale;
+
+      /* ── 鼠标引力：在屏幕空间上做，所见即所得 ────────────────────
+         近处强、远处衰减为零（平滑核，不会在边界上突然一跳）。
+         每颗粒子有自己的 pull 系数，所以流体是"被牵动"而不是整块平移。
+         推挽方向由 gravDir 决定：默认吸，按住鼠标反向斥。             */
+      if (gravAmt > 0.001) {
+        var gdx = drawX - mx;
+        var gdy = drawY - my;
+        var gd2 = gdx * gdx + gdy * gdy;
+        if (gd2 < GRAV_R2) {
+          var gd = Math.sqrt(gd2) || 0.0001;
+          /* 平滑核 (1 - d/R)^2：中心最强，边界正好归零 */
+          var fall = 1 - gd / GRAV_R;
+          fall *= fall;
+          var pull = fall * gravAmt * p.pull * gravDir * GRAV_MAX;
+          drawX -= (gdx / gd) * pull;
+          drawY -= (gdy / gd) * pull;
+          /* 被拽动的粒子同时提亮一点，跟着鼠标形成一团亮区 */
+          hotBoost = fall;
+        } else {
+          hotBoost = 0;
+        }
+      } else {
+        hotBoost = 0;
+      }
+
+      if (progressSweep === 0 || finalY < currentSweepY) {
+        /* 未被扫到：留一点底光，让流动看得见。同色同透明度，直接攒成一批 */
+        dimArr[dimLen] = drawX;
+        dimArr[dimLen + 1] = drawY;
+        dimArr[dimLen + 2] = drawSize;
+        dimLen += 3;
+      } else {
+        /* 已扫过：按纵向位置映射色相 */
+        var normalizedY = (finalY + radius) / (radius * 2);
+        normalizedY = Math.max(0, Math.min(1, normalizedY));
+
+        /* 扫描前沿的高光：粒子流进这一带时爆亮一下。攒进透明度档位，
+           循环结束后一档一刷（见 flushSweep） */
+        var distToSweep = Math.abs(finalY - currentSweepY);
+        if (T.glowOn && distToSweep < 60 && progressSweep < 1) {
+          var swT = ((1 - distToSweep / 60) * (SWEEP_TIERS - 1) + 0.5) | 0;
+          var sa = swArr[swT], sL = swLen[swT];
+          sa[sL] = drawX; sa[sL + 1] = drawY;
+          swLen[swT] = sL + 2;
+        }
+
+        if (p.gold || p.nstar) {
+          /* 闪片与星星不在这里画：它们要用自己的混色模式，混在主循环里
+             会被丝带的 multiply / lighter 一起吞掉（白底金色变土黄就是
+             这么来的）。这里只算好亮度攒进缓冲，循环结束后单独出图。 */
+          var gl, ssz = drawSize;
+          if (p.nstar) {
+            /* 星走慢节奏：周期长、次方低，亮峰是"呼吸"式的一涨一落 */
+            gl = (Math.sin(elapsed * p.nsSpeed + p.nsPhase) + 1) * 0.5;
+            gl = Math.pow(gl, p.nsSharp);
+            ssz = drawSize * p.nsSize;
+          } else {
+            /* 闪片走快节奏：次方高，亮峰短促，像金箔翻面那一下 */
+            gl = (Math.sin(elapsed * p.glSpeed + p.glPhase) + 1) * 0.5;
+            gl = Math.pow(gl, p.glSharp);
+          }
+          sparkN++;
+          if (sparkBuf.length < sparkN) { sparkBuf.push({}); }
+          var sb = sparkBuf[sparkN - 1];
+          sb.x = drawX; sb.y = drawY; sb.s = ssz;
+          sb.gl = gl; sb.hot = hotBoost; sb.star = p.nstar;
+        } else {
+          /* 不当场画：把坐标丢进"色相桶"。同一个桶里的粒子颜色和透明度
+             完全一样，冲刷时只切一次状态就能把整桶刷完。
+             上一版是每颗现拼一个 hsl() 字符串再 setFillStyle —— 一帧
+             4500 次字符串分配 + 4500 次 CSS 颜色解析 + 4500 次状态切换，
+             卡就是卡在这里，跟粒子数其实关系不大。 */
+          var hb = (normalizedY * HUE_BINS) | 0;
+          if (hb >= HUE_BINS) { hb = HUE_BINS - 1; }
+          var ht = (hotBoost * (HOT_TIERS - 1) + 0.5) | 0;
+          var bIdx = ht * HUE_BINS + hb;
+          var barr = bkt[bIdx], bL = bktLen[bIdx];
+          barr[bL] = drawX;
+          barr[bL + 1] = drawY;
+          barr[bL + 2] = drawSize * 1.25;
+          bktLen[bIdx] = bL + 3;
+
+          /* 溢光核只给最粗的那一小撮粒子（约一成）。上一版是 4500 颗全上，
+             每颗一次带缩放的 drawImage —— 那是 canvas 的头号帧率杀手。
+             实际上光晕靠密度叠加就够，全上纯属浪费。 */
+          if (T.coreGlow > 0 && p.baseSize > 1.15) {
+            glowArr[glowLen] = drawX;
+            glowArr[glowLen + 1] = drawY;
+            glowArr[glowLen + 2] = drawSize * T.coreScale;
+            glowLen += 3;
+          }
+        }
+      }
+    }
+
+    /* 主体分批冲刷：暗粒、彩色桶、扫描高光、溢光核。每批只切一次状态 */
+    flushDim();
+    flushBuckets();
+    flushSweep();
+    flushGlow();
+
+    /* 丝带画完，退出主混色，再把闪片和星星盖上去 */
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    drawSparks();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  /* ── 批量冲刷 ───────────────────────────────────────────────────────
+     canvas 的开销大头从来不是画多少个矩形，而是切多少次状态。
+     所以主循环只负责算坐标、攒批次，真正出图集中在这三个函数里。
+  ------------------------------------------------------------------- */
+  function flushDim() {
+    if (dimLen === 0) { return; }
+    ctx.globalAlpha = T.alphaOff;
+    ctx.fillStyle = T.dim;
+    for (var j = 0; j < dimLen; j += 3) {
+      var s = dimArr[j + 2];
+      ctx.fillRect(dimArr[j], dimArr[j + 1], s, s);
+    }
+    dimLen = 0;
+  }
+
+  /* 扫描前沿高光：只在开场的扫描阶段有内容，扫完就一直是空的，
+     所以这里的循环平时直接空转过去，不产生任何开销 */
+  function flushSweep() {
+    for (var t = 0; t < SWEEP_TIERS; t++) {
+      var L = swLen[t];
+      if (L === 0) { continue; }
+      ctx.globalAlpha = ((t + 0.5) / SWEEP_TIERS) * 0.8;
+      var arr = swArr[t];
+      for (var j = 0; j < L; j += 2) {
+        ctx.drawImage(dotCanvas, arr[j] - 8, arr[j + 1] - 8, 16, 16);
+      }
+      swLen[t] = 0;
+    }
+  }
+
+  function flushBuckets() {
+    for (var b = 0; b < NBUCKET; b++) {
+      var L = bktLen[b];
+      if (L === 0) { continue; }
+      ctx.globalAlpha = T._pa[(b / HUE_BINS) | 0];
+      ctx.fillStyle = T._pal[b];
+      var arr = bkt[b];
+      for (var j = 0; j < L; j += 3) {
+        var s = arr[j + 2];
+        ctx.fillRect(arr[j], arr[j + 1], s, s);
+      }
+      bktLen[b] = 0;
+    }
+  }
+
+  function flushGlow() {
+    if (glowLen === 0) { return; }
+    ctx.globalAlpha = T.coreGlow;
+    for (var j = 0; j < glowLen; j += 3) {
+      var s = glowArr[j + 2];
+      ctx.drawImage(dotCanvas, glowArr[j] - s / 2, glowArr[j + 1] - s / 2, s, s);
+    }
+    glowLen = 0;
+  }
+
+  /* ── 闪片与星光单独出图 ─────────────────────────────────────────────
+     分两遍画，每遍只切一次混色模式，避免逐颗切换（那是 canvas 的性能
+     毒药）。每颗的构成是：光晕 → 片身 → 芯点，三层由外到内收束，
+     所以亮峰上看到的是一个"清晰的点"带一圈光，而不是一团糊。
+  ------------------------------------------------------------------- */
+  function drawSparks() {
+    if (sparkN === 0) { return; }
+    var pass, cfg, i, sb, gl, s, hs, ha, bs;
+    for (pass = 0; pass < 2; pass++) {
+      cfg = pass === 0 ? T.spark : T.nstar;
+      var isStar = pass === 1;
+      var halo = haloOf(cfg.halo);
+      /* 片身与芯的倍率：亮底主题靠"小而实"取胜，所以可以按主题调 */
+      var bodyK = cfg.body || (isStar ? 1.5 : 1.7);
+      var coreK = cfg.coreK || (isStar ? 0.9 : 0.8);
+      var base = isStar ? 0.46 : 0.26;
+      /* 颜色字符串在这里各拼一次就够，别放进逐颗的循环里 */
+      var bodyCol = "rgb(" + cfg.rgb + ")";
+      var coreCol = "rgb(" + cfg.core + ")";
+      ctx.globalCompositeOperation = cfg.blend;
+
+      /* 光晕单独走一遍：它是 drawImage，跟 fillRect 混在一起会来回换画笔 */
+      if (halo && cfg.haloK > 0) {
+        for (i = 0; i < sparkN; i++) {
+          sb = sparkBuf[i];
+          if (isStar !== !!sb.star) { continue; }
+          gl = sb.gl;
+          if (gl <= 0.3) { continue; }   /* 平时只是一粒干净的点，不带晕 */
+          s = sb.s;
+          hs = s * (isStar ? 7 + gl * 12 : 4.5 + gl * 8);
+          ha = (gl - 0.3) * 1.5 * cfg.haloK;
+          ctx.globalAlpha = ha > 1 ? 1 : ha;
+          ctx.drawImage(halo, sb.x - hs / 2, sb.y - hs / 2, hs, hs);
+        }
+      }
+
+      /* 片身：星星画圆（星是点光源），闪片画方（金箔是有面的） */
+      ctx.fillStyle = bodyCol;
+      for (i = 0; i < sparkN; i++) {
+        sb = sparkBuf[i];
+        if (isStar !== !!sb.star) { continue; }
+        gl = sb.gl; s = sb.s;
+        var a = (base + gl * (1 - base)) * cfg.alpha * (1 + sb.hot * 0.5);
+        ctx.globalAlpha = a > 1 ? 1 : a;
+        bs = s * bodyK;
+        if (bs < 0.8) { bs = 0.8; }      /* 小于一个像素等于没画 */
+        if (isStar) {
+          ctx.beginPath();
+          ctx.arc(sb.x, sb.y, bs * 0.5, 0, TAU);
+          ctx.fill();
+        } else {
+          ctx.fillRect(sb.x - bs * 0.5, sb.y - bs * 0.5, bs, bs);
+        }
+      }
+
+      /* 芯点：亮峰时中心那一小块提到近乎纯色，这就是"清晰"的来源 */
+      ctx.fillStyle = coreCol;
+      for (i = 0; i < sparkN; i++) {
+        sb = sparkBuf[i];
+        if (isStar !== !!sb.star) { continue; }
+        gl = sb.gl;
+        if (gl <= 0.42) { continue; }
+        var ca = (gl - 0.42) * 1.7 * cfg.alpha;
+        ctx.globalAlpha = ca > 1 ? 1 : ca;
+        var csz = sb.s * coreK;
+        if (csz < 0.8) { csz = 0.8; }
+        ctx.fillRect(sb.x - csz * 0.5, sb.y - csz * 0.5, csz, csz);
+      }
+    }
+  }
+
+  var START_TIME = Date.now();
+  var lastTick = START_TIME;
+  function animate() {
+    var now = Date.now();
+    var dt = now - lastTick;
+    lastTick = now;
+    /* 切标签页回来时 dt 会是好几秒，夹一下防止流星瞬移出屏 */
+    if (dt > 64) { dt = 64; }
+    drawFrame(now - START_TIME, dt);
+    requestAnimationFrame(animate);
+  }
+
+  /* ── 启动 ─────────────────────────────────────────────────────────── */
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(STORE_KEY); } catch (e) { savedTheme = null; }
+
+  window.addEventListener("resize", resize);
+  resize();
+  applyTheme(savedTheme || "deep-space");
+
+  if (reduce) {
+    /* 减弱动效：定格在成片状态，文案直接显示，不跑循环 */
+    brandText.classList.add("revealed");
+    textRevealed = true;
+    drawFrame(FREEZE_AT);
+  } else {
+    animate();
+  }
+})();
+</script>
+</body>
+</html>

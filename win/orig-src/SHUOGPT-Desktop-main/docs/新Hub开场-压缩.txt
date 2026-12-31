@@ -1,0 +1,25 @@
+# 新 Hub 开场（2026-08-22 13:02 · 接人设官方口）
+
+贴进新窗。先读备忘 `docs/2026-09-06-备忘.md`。
+
+## 机器与树
+- 仓：`C:\Users\zheng\SHUOGPT-Desktop` · 分支以 `main` 为准
+- 预览：本机就绪后再开
+- 权威：`docs/2026-09-06-备忘.md`（旧交接已去除）
+
+## 本窗已做（已提交并推送）
+- 人设/账号运营额度对齐 `membership-quotas`（elite 人设 8）
+- `/accounts`「子账号」页签 → `/team/members`
+- 公网硬限双 403 已验
+
+## 你要做
+**人设新建已改打官方 `POST /personas`**。超限 `persona_quota`。五项写备忘顶。未点名不推。
+
+## 已定口径（摘要）
+- 字符 ≠ API Key；`/chat` 模拟 · `/bridge` 真桥；ElevenLabs 只语音
+- 客服：站内 + `@shuoGPT_Bot`；可用 `hello@shuogpt.com`（CF 路由已开）
+- 硬限：free 1/0 · starter 3/0 · pro 5/2 · elite 8/5；路径 `/personas` · `/team/members`
+- 生日卡 / Orbit 不碰本仓
+
+## 禁止
+未授权不推、不部署、不碰密钥、不碰调色台大改。

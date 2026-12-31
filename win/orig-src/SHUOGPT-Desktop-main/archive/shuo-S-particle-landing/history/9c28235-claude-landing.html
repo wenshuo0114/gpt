@@ -1,0 +1,1340 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="deep-space">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHUO GPT</title>
+<!--
+  SHUO GPT 瀹樼綉灏侀潰
+  娓叉煋鏍稿績锛氭暣娈垫部鐢?shuo_gpt_cinematic_interface (1).html 鐨勬祦浣?S 涓濆甫
+    路 4500 绮掑瓙娌?S 鏇茬嚎鍚戜笂娴佸姩锛堝弽閲嶅姏锛夛紝棣栧熬鐜粫
+    路 涓夋鏃堕棿杞达細1500ms 鏆楀満 鈫?2500ms 鍏夋壂涓婅壊 鈫?2500ms 鍙崇Щ璁╀綅
+    路 绂诲睆 16脳16 寰勫悜娓愬彉璐村浘鍋氭壂鎻忓墠娌跨殑楂樺厜鏍?    路 focalLength 1100 閫忚鎶曞奖 + 鏋佹參鐨?Y 杞磋嚜杞?  涓夊蹇呰鏀瑰姩锛堝叾浣欑収鍘熸牱锛夛細
+    1. 鍘绘帀 cdn.tailwindcss.com 鈥斺€?鍘熸枃浠舵病鐢ㄥ埌浠讳綍 Tailwind 绫伙紝涓旀柇缃戞椂浼氬崱浣忛灞?    2. 鍘绘帀 Google Fonts @import 鈥斺€?鏈湴鍙屽嚮鎵撳紑鎷変笉鍒帮紝浼氭帀瀛椾綋
+    3. 鍐呰仈 onclick 鏀?addEventListener 鈥斺€?灏嗘潵涓婁弗鏍?CSP 涓嶇敤杩斿伐
+  鍙﹀琛ヤ笂锛欴PR 閫傞厤銆佺矑瀛愭暟鎸夊睆骞曡嚜閫傚簲銆乸refers-reduced-motion銆佹墜鏈虹甯冨眬
+-->
+<style>
+  /* 鎯虫崲鎴?Outfit / Google Sans锛熸妸瀛椾綋鏂囦欢涓㈣繘 website/fonts/ 灏辫嚜鍔ㄦ帴绠★紱
+     鏂囦欢涓嶅湪鏃舵祻瑙堝櫒闈欓粯鍥為€€鍒颁笅闈㈢殑绯荤粺瀛椾綋鏍堬紝涓嶄細鎶ラ敊銆佷笉浼氳仈缃戙€?*/
+  @font-face {
+    font-family: "SHUO Display";
+    src: local("Outfit SemiBold"), local("Google Sans Medium"),
+         url("fonts/Outfit-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "SHUO Display";
+    src: local("Outfit Bold"), local("Google Sans Bold"),
+         url("fonts/Outfit-Bold.woff2") format("woff2");
+    font-weight: 700 900;
+    font-display: swap;
+  }
+
+  :root {
+    /* 鏄剧ず瀛楋細鍑犱綍鏃犺‖绾裤€侭ahnschrift 灏辨槸 Windows 鑷甫鐨?DIN Next锛?       姣?Segoe UI 纭湕銆佸伐绋嬫劅寮猴紝鍋氬ぇ鏍囬涓嶅銆?*/
+    --font-display: "SHUO Display", "Outfit", "Google Sans",
+                    "Bahnschrift SemiBold", "Bahnschrift",
+                    "Segoe UI Variable Display", "Segoe UI",
+                    "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+    --font-text: "Inter", "Segoe UI Variable Text", "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+    /* 涓昏鍔ㄨ壊锛氭爣棰橀噷 GPT 閭ｄ釜钃濓紝涓変富棰樺叡鐢ㄣ€?       CTA 鏄搧鐗岃祫浜э紝涓嶉殢涓婚鍙樿壊锛岀敤鎴峰湪鍝鐨笅閮借寰?杩欎釜鎸夐挳鏄叆鍙?銆?       #58B5FF 鐩存帴閾虹櫧瀛楀彧鏈?2.6:1 浼氬彂铏氾紝鎵€浠ユ笎鍙樼敱瀹冭捣銆佸線涓嬫敹娣变袱妗ｏ紝
+       鐧藉瓧钀藉湪 #1F73DA 涓婃槸 4.9:1锛岃繃 WCAG AA銆?*/
+    --cta-1: #58B5FF;
+    --cta-2: #1F73DA;
+    --cta-text: #FFFFFF;
+    --cta-glow: rgba(88, 181, 255, 0.46);
+
+    /* 閲戣壊闂墖锛氫笁涓婚閮芥拻锛屾殫鍦哄亸浜€佷寒鍦哄亸璧ら噾鎵嶅帇寰椾綇鐧藉簳 */
+    --gold: #FFD37A;
+
+    --r-sm: 12px;
+    --r-md: 18px;
+    --r-lg: 28px;
+    --border-w: 1px;
+    --focus-w: 2px;
+    --content-max: 1280px;
+    --hero-text-max: 600px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* 涓夊涓婚浠ょ墝锛屾暟鍊煎彇鑷?涓夊涓婚浠ょ墝_2026-07-29.json锛屽垏鎹㈠悗缁撴瀯涓嶅姩 */
+  html[data-theme="deep-space"] {
+    --bg-base: #03050A;
+    --text-1: #F7FAFF;
+    --text-2: #AEB8C7;
+    --text-inv: #05070B;
+    --accent-1: #58B5FF;
+    --accent-2: #B074FF;
+    --glow: rgba(88, 181, 255, 0.32);
+    --glass: rgba(8, 13, 22, 0.58);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-inner: rgba(255, 255, 255, 0.04);
+    --blur: 30px;
+  }
+  html[data-theme="porcelain-glass"] {
+    --bg-base: #F7F9FB;
+    --text-1: #0B1220;
+    --text-2: #5E6878;
+    --text-inv: #FFFFFF;
+    --accent-1: #5AA7FF;
+    --accent-2: #8C7CFF;
+    --glow: rgba(90, 167, 255, 0.22);
+    --glass: rgba(255, 255, 255, 0.64);
+    --glass-border: rgba(15, 23, 42, 0.08);
+    --glass-inner: rgba(255, 255, 255, 0.82);
+    --blur: 28px;
+  }
+  html[data-theme="shuo-aqua"] {
+    --bg-base: #EAF9F7;
+    --text-1: #073A3A;
+    --text-2: #47706E;
+    --text-inv: #F7FFFE;
+    --accent-1: #2DAFA7;
+    --accent-2: #63D2C8;
+    --glow: rgba(99, 210, 200, 0.28);
+    --glass: rgba(255, 255, 255, 0.58);
+    --glass-border: rgba(7, 58, 58, 0.10);
+    --glass-inner: rgba(255, 255, 255, 0.78);
+    --blur: 28px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg-base);
+    color: var(--text-1);
+    font-family: var(--font-text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .6s var(--ease), color .6s var(--ease);
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    display: block;
+  }
+
+  /* 鈹€鈹€ 椤舵爮 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 26px clamp(20px, 8vw, 96px);
+    opacity: 0;
+    animation: fade-in 1.2s var(--ease) .35s forwards;
+  }
+  @keyframes fade-in { to { opacity: 1; } }
+
+  /* 鈹€鈹€ 鍝佺墝鏍囪 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+     褰㈢姸鍙栬嚜鑳屾櫙閭ｆ潯绮掑瓙 S 鐨勫悓涓€鏉′腑蹇冪嚎锛歺 = -sin(蟺u)路r锛寉 = u路1.2r銆?     鎵€浠ユ爣璁板拰鐢婚潰鏄悓涓€涓舰鐘剁殑涓ょ瀵嗗害锛屼笉鏄袱涓笉鐩稿共鐨勪笢瑗裤€?     绾煝閲忥細28px 褰?favicon銆?24px 褰?App 鍥炬爣閮介攼鍒╋紝涓変富棰樿嚜鍔ㄦ崲鑹层€?*/
+  .brandmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-1);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .015em;
+  }
+  .brandmark .word { display: block; }
+  .brandmark .word b {
+    font-weight: 800;
+    color: var(--accent-1);
+  }
+
+  .brandmark .glyph {
+    position: relative;
+    width: 34px; height: 34px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    /* 绔嬩綋鎰熼潬涓夊眰锛氶《鍏夋笎鍙?+ 鍐呴珮鍏?+ 澶栨姇褰憋紝涓嶆槸涓€鍧楀钩鑹?*/
+    background:
+      linear-gradient(155deg,
+        color-mix(in srgb, var(--accent-1) 26%, var(--glass)),
+        var(--glass) 62%);
+    border: var(--border-w) solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -6px 14px -8px var(--glow),
+      0 6px 18px -8px var(--glow);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+    overflow: hidden;
+    transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+  }
+  /* 鏂滃垏楂樺厜锛氶紶鏍囩粡杩囨椂鎵竴涓嬶紝鐜荤拑璐ㄦ劅鐨勬潵婧?*/
+  .brandmark .glyph::after {
+    content: "";
+    position: absolute;
+    inset: -40% -120% -40% -120%;
+    background: linear-gradient(105deg,
+      transparent 40%,
+      color-mix(in srgb, var(--text-1) 16%, transparent) 50%,
+      transparent 60%);
+    transform: translateX(-38%);
+    transition: transform .9s var(--ease);
+  }
+  .brandmark:hover .glyph {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -6px 14px -8px var(--glow),
+      0 10px 24px -8px var(--glow);
+  }
+  .brandmark:hover .glyph::after { transform: translateX(38%); }
+  .brandmark .glyph svg {
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: var(--border-w) solid var(--glass-border);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+  }
+  .theme-dot {
+    width: 30px; height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    border: var(--border-w) solid var(--glass-border);
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .3s var(--ease), border-color .3s var(--ease);
+  }
+  .theme-dot i {
+    width: 15px; height: 15px;
+    border-radius: 999px;
+    display: block;
+  }
+  .theme-dot[data-set="deep-space"]      i { background: linear-gradient(140deg, #111827 35%, #58B5FF); }
+  .theme-dot[data-set="porcelain-glass"] i { background: linear-gradient(140deg, #FFFFFF 40%, #8C7CFF); }
+  .theme-dot[data-set="shuo-aqua"]       i { background: linear-gradient(140deg, #F9FFFE 40%, #63D2C8); }
+  .theme-dot:hover { transform: scale(1.07); }
+  .theme-dot[aria-checked="true"] { border-color: var(--accent-1); }
+
+  /* 鈹€鈹€ 宸︿晶鏂囨灞?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+  #ui-layer {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 0 clamp(20px, 8vw, 96px);
+    pointer-events: none;
+  }
+
+  .hero {
+    width: 100%;
+    max-width: var(--hero-text-max);
+    opacity: 0;
+    transform: translateX(-30px);
+    pointer-events: auto;
+    transition: opacity 2s var(--ease), transform 2s var(--ease);
+  }
+  .hero.revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  h1 {
+    margin: 0 0 22px;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6.6vw, 5.75rem);
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: -0.045em;
+  }
+  h1 .gpt {
+    font-weight: 800;
+    color: var(--accent-1);
+  }
+  html[data-theme="deep-space"] h1 .gpt {
+    text-shadow: 0 0 34px var(--glow);
+  }
+
+  .brand-sub {
+    margin: 0 0 46px;
+    max-width: 30em;
+    font-size: clamp(1rem, 1.35vw, 1.1875rem);
+    line-height: 1.62;
+    color: var(--text-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+
+  /* 璐ㄦ劅鍋氭硶锛氫笉闈犲姞澶ч槾褰憋紝闈?椤朵寒搴曟殫"鐨勪竴浣撳寲鍙楀厜 鈥?     绔栧悜娓愬彉缁欎綋绉紝1px 鍐呴珮鍏夊綋鍊掕锛屽簳閮?1px 鏆楃嚎褰撳帤搴︼紝
+     澶栧眰涓ょ骇鎶曞奖鍒嗙"鎺ヨЕ褰?鍜?鐜鍏夋檿"锛宧over 鏃朵竴閬撻珮鍏夋壂杩囪〃闈€?*/
+  .btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 30px;
+    border-radius: 14px;
+    border: var(--border-w) solid transparent;
+    font-family: var(--font-text);
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: .012em;
+    cursor: pointer;
+    text-decoration: none;
+    will-change: transform;
+    transition: transform .34s var(--ease), box-shadow .34s var(--ease),
+                border-color .34s var(--ease);
+  }
+  .btn svg { display: block; }
+
+  /* 鎵繃琛ㄩ潰鐨勯珮鍏夛紝鍙湪 hover 鏃惰蛋涓€瓒?*/
+  .btn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0; bottom: 0;
+    left: -60%;
+    width: 45%;
+    transform: skewX(-18deg);
+    background: linear-gradient(90deg,
+                transparent,
+                rgba(255, 255, 255, .30) 48%,
+                transparent);
+    opacity: 0;
+    transition: left .62s var(--ease), opacity .3s var(--ease);
+  }
+  .btn:hover::after { left: 118%; opacity: 1; }
+
+  .btn-primary {
+    color: var(--cta-text);
+    background-image:
+      linear-gradient(180deg,
+        rgba(255, 255, 255, .20),
+        rgba(255, 255, 255, .04) 46%,
+        rgba(0, 0, 0, .13)),
+      linear-gradient(118deg, var(--cta-1), var(--cta-2));
+    border-color: rgba(255, 255, 255, .14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .34),
+      inset 0 -1px 0 rgba(0, 0, 0, .22),
+      0 1px 2px rgba(0, 0, 0, .16),
+      0 9px 20px -9px var(--cta-glow),
+      0 20px 44px -20px var(--cta-glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .44),
+      inset 0 -1px 0 rgba(0, 0, 0, .22),
+      0 2px 4px rgba(0, 0, 0, .16),
+      0 16px 30px -12px var(--cta-glow),
+      0 30px 60px -22px var(--cta-glow);
+  }
+
+  .btn-ghost {
+    color: var(--text-1);
+    background-color: var(--glass);
+    background-image: linear-gradient(180deg,
+                      var(--glass-inner),
+                      rgba(127, 127, 127, 0) 58%);
+    border-color: var(--glass-border);
+    backdrop-filter: blur(var(--blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, .06),
+      0 1px 2px rgba(0, 0, 0, .10),
+      0 12px 28px -14px rgba(0, 0, 0, .30);
+  }
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-1);
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, .06),
+      0 2px 4px rgba(0, 0, 0, .10),
+      0 20px 40px -18px rgba(0, 0, 0, .34);
+  }
+
+  /* 鎸変笅鍘昏鏈夊洖寮癸紝鎵佸钩鎰熷鍗婃槸缂轰簡杩欎竴涓?*/
+  .btn:active {
+    transform: translateY(1px) scale(.994);
+    transition-duration: .09s;
+  }
+  .btn-primary:active {
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, .26),
+      inset 0 1px 0 rgba(255, 255, 255, .22),
+      0 2px 6px -2px var(--glow);
+  }
+  .btn-ghost:active {
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, .12),
+      inset 0 1px 0 var(--glass-inner);
+  }
+
+  /* 鈹€鈹€ 鐜荤拑鍙戝厜姣涜竟 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+     涓€鏉?1px 鐨勬绾挎槸濉戞枡鎰熺殑鏉ユ簮銆傜湡鐜荤拑鐨勮竟鏄?鎴潰鍦ㄥ鍏?锛?     鏈濆厜鐨勯偅渚т寒銆佽儗鍏夐偅渚у嚑涔庢秷澶便€傚仛娉曟槸娓愬彉鎻忚竟 + 閬僵鍚堟垚锛?     鍙暀涓嬪渾瑙掕疆寤撻偅涓€鍦堬紝鎵€浠ヨ竟鏄笎鍙樼殑鑰屼笉鏄潎鍖€鐨勩€?     澶栭潰鍐嶅彔涓€灞傛瀬娣＄殑婧㈠厜锛岀幓鐠冪墖灏卞儚鑷繁鍦ㄥ彂寰厜銆?*/
+  .glass-edge {
+    position: relative;
+  }
+  .glass-edge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--edge-grad);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: .9;
+    transition: opacity .34s var(--ease), background .34s var(--ease);
+    pointer-events: none;
+  }
+  .glass-edge:hover::before { opacity: 1; }
+
+  /* 姣涜竟鐨勬笎鍙橀厤鏂规寜涓婚璧帮細娣辫壊搴曢潬鐧藉厜鎻愪寒锛屾祬鑹插簳闈犲僵鍏夋彁绾?*/
+  html[data-theme="deep-space"] {
+    --edge-grad: linear-gradient(150deg,
+      rgba(255, 255, 255, .58) 0%,
+      rgba(88, 181, 255, .34) 26%,
+      rgba(255, 255, 255, .05) 52%,
+      rgba(176, 116, 255, .28) 78%,
+      rgba(255, 255, 255, .40) 100%);
+    --edge-bloom: rgba(120, 190, 255, .16);
+  }
+  html[data-theme="porcelain-glass"] {
+    --edge-grad: linear-gradient(150deg,
+      rgba(255, 255, 255, .95) 0%,
+      rgba(90, 167, 255, .40) 28%,
+      rgba(255, 255, 255, .55) 54%,
+      rgba(140, 124, 255, .32) 80%,
+      rgba(255, 255, 255, .90) 100%);
+    --edge-bloom: rgba(90, 167, 255, .13);
+  }
+  html[data-theme="shuo-aqua"] {
+    --edge-grad: linear-gradient(150deg,
+      rgba(255, 255, 255, .92) 0%,
+      rgba(45, 175, 167, .42) 28%,
+      rgba(255, 255, 255, .50) 54%,
+      rgba(99, 210, 200, .38) 80%,
+      rgba(255, 255, 255, .88) 100%);
+    --edge-bloom: rgba(99, 210, 200, .15);
+  }
+
+  /* 鐜荤拑浠剁粺涓€甯︿竴灞傚悜澶栫殑寰厜锛屽埆寮€澶ぇ锛屽惁鍒欑硦鎴愪竴鐗?*/
+  .btn-ghost,
+  .theme-switch,
+  .brandmark .glyph {
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, .06),
+      0 1px 2px rgba(0, 0, 0, .10),
+      0 12px 28px -14px rgba(0, 0, 0, .30),
+      0 0 22px -6px var(--edge-bloom);
+  }
+  .btn-ghost:hover {
+    box-shadow:
+      inset 0 1px 0 var(--glass-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, .06),
+      0 2px 4px rgba(0, 0, 0, .10),
+      0 20px 40px -18px rgba(0, 0, 0, .34),
+      0 0 30px -4px var(--edge-bloom);
+  }
+  /* 姣涜竟鎺ョ浜嗘弿杈癸紝鍘熸潵閭ｆ潯瀹炵嚎鎾ゆ帀锛屽厤寰椾袱灞傝竟鎵撴灦 */
+  .btn-ghost,
+  .theme-switch,
+  .brandmark .glyph { border-color: transparent; }
+  .btn-ghost:hover { border-color: transparent; }
+
+  .btn:focus-visible,
+  .theme-dot:focus-visible,
+  .brandmark:focus-visible {
+    outline: var(--focus-w) solid var(--accent-1);
+    outline-offset: 3px;
+  }
+
+  /* 鈹€鈹€ 鎵嬫満绔細涓濆甫鍗囧埌涓婂崐灞忥紝鏂囨钀藉埌涓嬪崐灞?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+  @media (max-width: 767px) {
+    #ui-layer {
+      align-items: flex-end;
+      padding-bottom: 8vh;
+    }
+    .hero { max-width: 100%; }
+    h1 { font-size: clamp(2.35rem, 12vw, 3.25rem); }
+    .brand-sub {
+      margin-bottom: 30px;
+      font-size: 1rem;
+    }
+    .actions { gap: 10px; }
+    .btn { flex: 1 1 auto; min-width: 150px; }
+    .topbar { padding: 16px 20px; }
+  }
+
+  /* 鈹€鈹€ 鍑忓急鍔ㄦ晥锛氶潤鎬佸畾鏍硷紝涓嶅仛鎵弿涓庝綅绉?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+  @media (prefers-reduced-motion: reduce) {
+    .topbar { animation: none; opacity: 1; }
+    .hero { transition: none; opacity: 1; transform: none; }
+    .btn:hover, .theme-dot:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <a class="brandmark" href="#top">
+    <span class="glyph glass-edge" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round">
+        <path d="M17 7.5c0-2-2.2-3.2-5-3.2S7 5.6 7 7.6c0 2.3 2.4 3 5 3.9s5 1.6 5 3.9c0 2-2.2 3.3-5 3.3s-5-1.2-5-3.2"/>
+      </svg>
+    </span>
+    SHUO GPT
+  </a>
+
+  <div class="theme-switch glass-edge" role="radiogroup" aria-label="鍒囨崲涓婚">
+    <button class="theme-dot" data-set="deep-space"      role="radio" aria-checked="true"  aria-label="娣辩┖榛戜富棰?><i></i></button>
+    <button class="theme-dot" data-set="porcelain-glass" role="radio" aria-checked="false" aria-label="楂樺畾鐧界幓鐠冧富棰?><i></i></button>
+    <button class="theme-dot" data-set="shuo-aqua"       role="radio" aria-checked="false" aria-label="SHUO 闈掍富棰?><i></i></button>
+  </div>
+</header>
+
+<div id="ui-layer" role="main">
+  <div class="hero" id="brandText">
+    <h1 id="top">SHUO <span class="gpt">GPT</span></h1>
+    <p class="brand-sub">涓嶄粎鏄缈昏瘧杞欢锛屾洿鏄叏鏍堝紡闄嶄綆浜嗚澶囦娇鐢ㄤ笂鐨勯殣绉侀闄┿€?/p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://www.shuogpt.com/" id="enterBtn">
+        杩涘叆宸ヤ綔鍙?        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h13M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+      <a class="btn btn-ghost glass-edge" href="https://www.shuogpt.com/download" id="appBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v13M7 11l5 5 5-5M5 21h14"/>
+        </svg>
+        涓嬭浇瀹㈡埛绔?      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 鈹€鈹€ 涓婚锛氫笁濂椾护鐗屽垏鎹?+ 璁颁綇閫夋嫨 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+  var THEMES = {
+    "deep-space": {
+      bg: "#03050A",
+      hueTop: 292, hueSpan: 104,     /* 鍝佺孩 鈫?闈掞紝璺ㄥ害鍔犲ぇ锛岃壊褰╂洿鍒嗘槑 */
+      sat: 100, light: 66,
+      /* 浜満娣疯壊锛氬彔鍔犲彂鍏夛紝棰滆壊浼氳嚜鐒跺爢鍒伴珮楗卞拰楂樻槑搴?*/
+      blend: "lighter",
+      /* 婧㈠厜鏍革細姣忛绮掑瓙澶栧啀缃╀竴鍦堝厜锛屾暣鏉′笣甯︽墠"閫氶€?鑰屼笉鏄?娌欑矑" */
+      coreGlow: 0.26, coreScale: 3.2,
+      hotLight: 22,                  /* 榧犳爣闄勮繎鍐嶆彁浜殑妗ｄ綅锛堢櫨鍒嗙偣锛?*/
+      alphaOn: 0.92, alphaOff: 0.2,
+      dim: "#0f172a",
+      glowOn: true,
+      /* 閲戠當闂墖 + 鏄熶簯鍐呯殑鏄熷厜銆備袱鑰呴兘涓嶅弬涓庝笂闈㈢殑涓绘贩鑹诧紝
+         鑰屾槸鏀掑埌 drawSparks 閲屽崟鐙敾锛岃閭ｈ竟鐨勬敞閲娿€?*/
+      spark: { rgb: "255, 213, 128", core: "255, 250, 236",
+               halo: "warm",  blend: "lighter", alpha: 1.00, haloK: 1.00 },
+      nstar: { rgb: "236, 246, 255", core: "255, 255, 255",
+               halo: "white", blend: "lighter", alpha: 1.00, haloK: 1.00 },
+      /* 浼氬懠鍚哥殑鏄熼噹 + 娴佹槦锛屽彧鏈夋繁绌洪粦寮€ */
+      starsOn: true
+    },
+    "porcelain-glass": {
+      bg: "#F7F9FB",
+      hueTop: 272, hueSpan: 86,      /* 绱?鈫?钃濋潚锛岃法搴︽媺寮€ */
+      sat: 100, light: 56,
+      /* 鐧藉簳涓€寰嬭蛋 source-over銆俶ultiply 鍏ㄥ睆娣疯壊瑕佹祻瑙堝櫒閫愬儚绱犺鍥炵洰鏍囩紦鍐诧紝
+         鐩存帴鎺夊嚭 GPU 蹇矾寰?鈥斺€?杩欐槸涓婁竴鐗堝崱鐨勪富鍥犱箣涓€锛屼笉鍊奸偅鐐规祿搴︺€?*/
+      blend: "source-over",
+      coreGlow: 0, coreScale: 0,
+      hotLight: -14,                 /* 鐧藉簳鍙嶈繃鏉ワ細榧犳爣闄勮繎鍘嬫繁鎵嶆樉褰?*/
+      alphaOn: 0.82, alphaOff: 0.16,
+      dim: "#b9c6d8",
+      glowOn: false,
+      /* 浜簳涓婄殑"閲?涓嶈兘闈犻潰绉紝鍙兘闈犲昂瀵搞€傛殫榛勪竴鎽婂紑灏辨槸鍦熼粍锛堜笂涓€鐗堥偅鍧?         鑴忔枒灏辨槸澶ф殩鍏夋檿骞茬殑锛夛紝鎵€浠ヨ繖閲岋細涓嶈鍏夋檿銆佺墖韬缉鍒颁竴绮掋€侀鑹插線
+         绾㈤摐鍋忥紙28掳 鑰屼笉鏄?36掳锛岃劚绂绘﹦姒?鍗″叾鍖猴級锛屼寒鑺彁渚涢噾灞炴劅銆?*/
+      spark: { rgb: "214, 108, 12", core: "255, 226, 158",
+               halo: "none", blend: "source-over", alpha: 0.9, haloK: 0,
+               body: 1.15, coreK: 1.05 },
+      /* 鐧藉簳涓婁笉瀛樺湪"浼氬彂鍏夌殑鏄?鈥斺€斿厜鍦ㄧ櫧绾镐笂鏄病鏈夊姣旂殑銆?         杩欓噷闈犻珮楗卞拰娣辫壊鐜荤拑鐐圭殑涓€闂潵璇讳綔鏄熷厜锛屾柟鍚戞槸寰€娣卞璧般€?*/
+      nstar: { rgb: "40, 48, 108", core: "126, 100, 240",
+               halo: "none", blend: "source-over", alpha: 0.92, haloK: 0,
+               body: 1.25, coreK: 1.0 },
+      starsOn: false
+    },
+    "shuo-aqua": {
+      bg: "#EAF9F7",
+      hueTop: 214, hueSpan: 66,      /* 钃?鈫?SHUO 闈掞紝璺ㄥ害鎷夊紑 */
+      sat: 100, light: 48,
+      blend: "source-over",          /* 鍚岀櫧搴曢€昏緫锛氫笉鐢?multiply锛岃涓?*/
+      coreGlow: 0, coreScale: 0,
+      hotLight: -12,                 /* 鍘嬫繁鎻愮函 */
+      alphaOn: 0.8, alphaOff: 0.16,
+      dim: "#9ac8c3",
+      glowOn: false,
+      /* 闈掑簳涓婃洿瑕佽翰寮€榛勭豢锛氶粍+闈掑簳锛濆湡銆傚線绾㈤摐鎺紝鍐峰簳涓婃墠璺冲緱鍑烘潵 */
+      spark: { rgb: "206, 98, 16", core: "255, 220, 150",
+               halo: "none", blend: "source-over", alpha: 0.9, haloK: 0,
+               body: 1.15, coreK: 1.05 },
+      nstar: { rgb: "4, 62, 74", core: "10, 150, 152",
+               halo: "none", blend: "source-over", alpha: 0.92, haloK: 0,
+               body: 1.25, coreK: 1.0 },
+      starsOn: false
+    }
+  };
+  var ORDER = ["deep-space", "porcelain-glass", "shuo-aqua"];
+  var STORE_KEY = "shuogpt.theme";
+
+  var root = document.documentElement;
+  var dots = Array.prototype.slice.call(document.querySelectorAll(".theme-dot"));
+  var themeName = "deep-space";
+  var T = THEMES[themeName];
+
+  function applyTheme(name) {
+    if (!THEMES[name]) { name = ORDER[0]; }
+    themeName = name;
+    T = THEMES[name];
+    root.setAttribute("data-theme", name);
+    dots.forEach(function (d) {
+      d.setAttribute("aria-checked", d.dataset.set === name ? "true" : "false");
+    });
+    try { localStorage.setItem(STORE_KEY, name); } catch (e) { /* 闅愮妯″紡蹇界暐 */ }
+    if (reduce) { drawFrame(FREEZE_AT); }   /* 闈欐€佹ā寮忎笅瑕佹墜鍔ㄩ噸缁樹竴娆?*/
+  }
+
+  dots.forEach(function (d) {
+    d.addEventListener("click", function () { applyTheme(d.dataset.set); });
+  });
+
+  /* 涓や釜鍏ュ彛鍏堝崰浣嶏紝涓嶅亣瑁呭凡缁忔帴涓婂悗绔?*/
+  ["enterBtn", "appBtn"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      console.info("[SHUO GPT] " + id + " 灏氭湭鎺ョ嚎");
+    });
+  });
+
+  /* 鈹€鈹€ 娴佷綋 S 涓濆甫锛氭暣娈垫部鐢ㄥ師 cinematic 娓叉煋鍣?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+  var canvas = document.getElementById("stage");
+  var ctx = canvas.getContext("2d", { alpha: false });
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var width = 0, height = 0, centerX = 0, centerY = 0, dpr = 1;
+  var particles = [];
+  var NUM_PARTICLES = 4500;
+
+  var SEQ_IDLE_DUR  = 1500;   /* 鏆楀満锛氬彧瑙佹瀬娣＄殑娴佸姩楠ㄦ灦 */
+  var SEQ_SWEEP_DUR = 2500;   /* 鍏夋壂鐢变笅寰€涓婏紝鎵繃鍗充笂鑹?*/
+  var SEQ_MOVE_DUR  = 2500;   /* 鍥惧舰鍙崇Щ锛屽乏渚ф枃妗堟诞鐜?*/
+  var FREEZE_AT     = SEQ_IDLE_DUR + SEQ_SWEEP_DUR + SEQ_MOVE_DUR + 400;
+
+  var focalLength = 1100;
+  var rotX = 0, rotY = 0;
+  var textRevealed = false;
+  var brandText = document.getElementById("brandText");
+  var TAU = Math.PI * 2;
+
+  /* 鈹€鈹€ 榧犳爣寮曞姏鍦?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+     mx/my 鏄钩婊戝悗鐨勫紩鍔涗腑蹇冿紙涓嶇洿鎺ョ敤鍘熷鍧愭爣锛屽惁鍒欑敥榧犳爣鏃舵祦浣撲細
+     涓€璺充竴璺筹級锛沢ravAmt 鏄紩鍔涘己搴︾殑娣″叆娣″嚭锛屾寚閽堢寮€鏃剁紦鎱㈠綊闆讹紝
+     涓濆甫鑷繁鑽″洖鍘伙紱gravDir 榛樿 +1 鍚稿紩锛屾寜浣忛紶鏍囩炕鎴?-1 鍙樻帓鏂ャ€?  */
+  var mxRaw = 0, myRaw = 0;      /* 鍘熷鎸囬拡浣嶇疆 */
+  var mx = 0, my = 0;            /* 骞虫粦璺熼殢鍚庣殑寮曞姏涓績 */
+  var gravTarget = 0;            /* 鐩爣寮哄害锛氭寚閽堝湪鍦哄唴 1锛岀寮€ 0 */
+  var gravAmt = 0;               /* 褰撳墠寮哄害锛岄€愬抚閫艰繎 gravTarget */
+  var gravDir = 1;               /* +1 鍚稿紩锛?1 鎺掓枼锛堟寜浣忓乏閿級 */
+  var hasPointer = false;
+  var GRAV_R = 320;              /* 褰卞搷鍗婂緞锛堝睆骞曞儚绱狅級 */
+  var GRAV_R2 = GRAV_R * GRAV_R;
+  var GRAV_MAX = 74;             /* 涓績澶勬渶澶т綅绉伙紙灞忓箷鍍忕礌锛?*/
+  var hotBoost = 0;              /* 褰撳墠绮掑瓙鍙楃壍鍔ㄧ殑寮哄害锛岀敤鏉ュ悓姝ユ彁浜?*/
+
+  /* 鎸囬拡鎺ョ嚎锛歱ointer 绯诲垪浜嬩欢涓€濂楄鐩栭紶鏍?/ 瑙︽帶鏉?/ 瑙﹀睆銆?     鍑忓急鍔ㄦ晥涓嬫暣涓紩鍔涘満涓嶆寕锛岀渷寰楃粰鏅曞姩鐥囩敤鎴峰姞璐熸媴銆?*/
+  if (!reduce) {
+    window.addEventListener("pointermove", function (ev) {
+      mxRaw = ev.clientX;
+      myRaw = ev.clientY;
+      if (!hasPointer) {           /* 绗竴娆¤繘鍦哄埆浠?(0,0) 椋炶繃鏉?*/
+        mx = mxRaw; my = myRaw;
+        hasPointer = true;
+      }
+      gravTarget = 1;
+    }, { passive: true });
+
+    window.addEventListener("pointerleave", function () { gravTarget = 0; }, { passive: true });
+    window.addEventListener("pointercancel", function () { gravTarget = 0; }, { passive: true });
+    /* 鎸変綇锛濇妸娴佷綋鎺ㄥ紑锛屾澗鎵嬶紳閲嶆柊鍚告嫝锛屼竴娆′氦浜掔粰涓ょ鎵嬫劅 */
+    window.addEventListener("pointerdown", function () { gravDir = -1; }, { passive: true });
+    window.addEventListener("pointerup",   function () { gravDir =  1; }, { passive: true });
+  }
+
+  /* 鈹€鈹€ 绂诲睆璐村浘 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+     姣忓抚鐜扮畻寰勫悜娓愬彉浼氭妸 CPU 鍚冨厜锛屾墍浠ユ墍鏈夊厜鏅曢兘棰勭儤鍒板皬鐢诲竷涓婂鐢ㄣ€?     makeHalo 鐨?tight 鍙傛暟鍐冲畾鍏夋檿鐨?鏀舵潫搴?锛氬€艰秺澶э紝涓績瓒婂疄銆佽竟缂?     琛板噺瓒婂揩锛岀湅鐫€灏辫秺鍍忎竴涓竻鏅扮殑浜偣鑰屼笉鏄竴鍥㈡ā绯婄殑闆俱€?  ------------------------------------------------------------------- */
+  function makeHalo(rgb, tight, size) {
+    var c = document.createElement("canvas");
+    c.width = c.height = size;
+    var g2 = c.getContext("2d");
+    var h = size / 2;
+    var gr = g2.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, "rgba(" + rgb + ",1)");
+    /* 鐢ㄥ箓鍑芥暟鍘嬪嚭闄″抄鐨勮“鍑忔洸绾匡紝涓績閭ｄ竴灏忓潡鍑犱箮鏄疄蹇冪殑 */
+    for (var s = 1; s <= 8; s++) {
+      var x = s / 8;
+      gr.addColorStop(x, "rgba(" + rgb + "," + Math.pow(1 - x, tight).toFixed(4) + ")");
+    }
+    g2.fillStyle = gr;
+    g2.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  /* 鎵弿鍓嶆部鐨勫彂鍏夋牳锛堟部鐢ㄥ師鏉ョ殑鏌斿厜锛屾壂鍏夐渶瑕佺殑鏄讥鏁ｆ劅锛?*/
+  var dotCanvas = makeHalo("255,255,255", 1.6, 16);
+  /* 闂墖涓庢槦鍏夌敤鐨勬敹鏉熷厜鏅曪細tight 鎷夊埌 3.4锛屽嚭"娓呮櫚鐨勪竴鐐?鑰屼笉鏄?涓€鍥? */
+  var haloWarm  = makeHalo("255,214,140", 3.4, 32);
+  var haloWhite = makeHalo("255,255,255", 3.4, 32);
+  function haloOf(kind) {
+    return kind === "warm" ? haloWarm : (kind === "white" ? haloWhite : null);
+  }
+
+  /* 娴佷綋瀵嗗害瀹氬湪 4500锛屼笉鍐嶆寜灞忓箷闈㈢Н缂╂按 */
+  function targetCount() { return 4500; }
+
+  /* 闂墖 / 鏄熸槦鐨勫欢杩熺粯鍒剁紦鍐诧細涓诲惊鐜彧寰€閲屾敀锛屽惊鐜粨鏉熷悗缁熶竴鍑哄浘銆?     瀵硅薄澶嶇敤锛屼笉姣忓抚鏂板缓锛屽惁鍒?4500 绮掑瓙鐨勮妯′笅 GC 浼氭姈銆?*/
+  var sparkBuf = [];
+  var sparkN = 0;
+
+  /* 鈹€鈹€ 棰滆壊鍒嗘《 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+     鑹茬浉鏄繛缁殑锛屼絾浜虹溂鍒嗕笉鍑?4 搴︿互鍐呯殑宸埆銆傛墍浠ユ妸鑹茬浉鍒囨垚 24 妗ｃ€?     榧犳爣鎻愪寒鍒囨垚 4 妗ｏ紝涓€鍏?96 涓《銆傛瘡妗剁殑棰滆壊鍜岄€忔槑搴︽槸鍥哄畾鐨勶紝
+     浜庢槸姣忓抚鏈€澶氬彧鍒?96 娆＄敾绗旂姸鎬侊紝鑰屼笉鏄?4500 娆°€?     棰滆壊瀛楃涓插湪鍚姩鏃朵竴娆℃€х儤濂斤紝杩愯鏃堕浂瀛楃涓插垎閰嶃€?  ------------------------------------------------------------------- */
+  var HUE_BINS = 24, HOT_TIERS = 4, NBUCKET = HUE_BINS * HOT_TIERS;
+  var bkt = new Array(NBUCKET), bktLen = new Array(NBUCKET);
+  for (var bi = 0; bi < NBUCKET; bi++) { bkt[bi] = []; bktLen[bi] = 0; }
+  /* 鏆楃矑鍜屾孩鍏夋牳鍚勮嚜鍚岃壊鍚岄€忔槑搴︼紝涓€涓《灏卞 */
+  var dimArr = [], dimLen = 0;
+  var glowArr = [], glowLen = 0;
+  /* 鎵弿鍓嶆部鐨勯珮鍏変篃瑕佸垎妗ｆ壒閲忕敾锛氬紑鍦洪偅涓ょ鍗婏紝鎵弿甯﹂噷鍚屾椂鏈夊叚涓冪櫨棰楋紝
+     閫愰璁句竴娆?globalAlpha 鍐?drawImage 灏辨槸"涓€鎵撳紑鏈€鍗?鐨勯偅娈点€?     閫忔槑搴﹀垏鎴?4 妗ｏ紝涓€甯ф渶澶?4 娆＄姸鎬佸垏鎹€?*/
+  var SWEEP_TIERS = 4;
+  var swArr = new Array(SWEEP_TIERS), swLen = new Array(SWEEP_TIERS);
+  for (var si = 0; si < SWEEP_TIERS; si++) { swArr[si] = []; swLen[si] = 0; }
+
+  /* 鎶婃煇濂椾富棰樼殑 96 涓《鑹查鍏堢畻鎴愬瓧绗︿覆锛屾寕鍦ㄤ富棰樺璞′笂澶囩敤 */
+  function buildPalette(th) {
+    var pal = new Array(NBUCKET), pa = new Array(HOT_TIERS);
+    for (var ht = 0; ht < HOT_TIERS; ht++) {
+      var hot = HOT_TIERS === 1 ? 0 : ht / (HOT_TIERS - 1);
+      var a = th.alphaOn * (1 + hot * 0.45);
+      pa[ht] = a > 1 ? 1 : a;
+      for (var hb = 0; hb < HUE_BINS; hb++) {
+        /* 鍙栨瘡妗ｇ殑涓偣鑹茬浉锛岄伩鍏嶆暣妗ｅ亸鍚戜竴杈?*/
+        var hue = th.hueTop - (((hb + 0.5) / HUE_BINS) * th.hueSpan);
+        var li = th.light + hot * th.hotLight;
+        if (li < 4) { li = 4; } else if (li > 96) { li = 96; }
+        pal[ht * HUE_BINS + hb] = "hsl(" + hue.toFixed(1) + "," +
+                                  th.sat + "%," + li.toFixed(1) + "%)";
+      }
+    }
+    th._pal = pal;
+    th._pa = pa;
+  }
+  ORDER.forEach(function (n) { buildPalette(THEMES[n]); });
+
+  function createGeometry() {
+    particles = [];
+    for (var i = 0; i < NUM_PARTICLES; i++) {
+      particles.push({
+        t: (Math.random() * 2.2) - 1.1,          /* 娌?S 鏇茬嚎鐨勫垵濮嬩綅缃?*/
+        v: (Math.random() * 2) - 1,              /* 妯法涓濆甫鐨勫睍寮€閲?*/
+        noiseX: (Math.random() - 0.5) * 10,
+        noiseY: (Math.random() - 0.5) * 10,
+        noiseZ: (Math.random() - 0.5) * 10,
+        noisePhase: Math.random() * Math.PI * 2, /* 鍚勮嚜鍛煎惛锛屼笉鍚屾 */
+        speedOffset: Math.random() * 0.0003 + 0.0001,
+        /* 缁嗚吇搴︼細棰楃矑鏀惧皬銆佽法搴︽媺寮€銆傚ぇ閮ㄥ垎鏄緢缁嗙殑灏橈紝灏戞暟鍑犻鐣ュぇ锛?           杩戝ぇ杩滃皬鍐嶅彔涓婇€忚锛屾墠鏈?灞傚眰鍙犲彔鐨勭矇灏?鑰屼笉鏄?涓€鐗囨柟鍧? */
+        baseSize: (Math.random() < 0.82
+                    ? Math.random() * 0.55 + 0.35      /* 缁嗗皹锛?.35鈥?.90 */
+                    : Math.random() * 0.9  + 0.9),     /* 绮楃矑锛?.90鈥?.80 */
+        /* 绾?4% 鐨勭矑瀛愭槸閲戠當闂墖锛氬悇鑷殑闂儊鐩镐綅鍜岄鐜囬兘涓嶅悓锛?           鎵€浠ョ湅涓婂幓鏄浂鏄熷嚑鐐瑰湪涓濆甫閲岀炕闈㈠弽鍏夛紝涓嶆槸涓€璧蜂寒涓€璧锋殫 */
+        gold: Math.random() < 0.045,
+        /* 鏄熶簯閲岀殑鏄燂細绾?1.6% 鐨勭矑瀛愬綋鎴?宓屽湪娴佷綋閲岀殑鏄熸槦"锛屾瘮闂墖鏇翠寒鏇?           鏀舵潫锛岄棯鐨勮妭濂忎篃鏇存參鏇撮暱锛岃窡閲戠當鐨勭煭淇冭剢闂尯鍒嗗緱寮€ */
+        nstar: Math.random() < 0.016,
+        glPhase: Math.random() * Math.PI * 2,
+        glSpeed: Math.random() * 0.0022 + 0.0006,
+        glSharp: Math.random() * 5 + 3,         /* 娆℃柟瓒婇珮锛岄棯寰楄秺鐭績 */
+        /* 鏄熶簯鍐呮槦鍏夎蛋鍙︿竴濂楄妭濂忥細鏇存參锛堥€熷害绾︿负闂墖鐨勪笁鍒嗕箣涓€锛夈€?           鏇寸紦锛堟鏂逛綆锛屼寒宄版媺闀匡級锛屾墍浠ュ畠"鍛煎惛"锛岄棯鐗?鎵撶伀鑺? */
+        nsPhase: Math.random() * Math.PI * 2,
+        nsSpeed: Math.random() * 0.0007 + 0.00022,
+        nsSharp: Math.random() * 1.6 + 1.4,
+        nsSize: Math.random() * 0.9 + 1.1,      /* 鏄熸瘮鍛ㄥ洿鐨勫皹鐣ュぇ涓€鐐?*/
+        /* 姣忛绮掑瓙瀵归紶鏍囩殑鏁忔劅搴︿笉鍚岋細娴佷綋鎵嶆槸"琚壍鍔?鑰屼笉鏄暣鍧楀钩绉?*/
+        pull: Math.random() * 0.75 + 0.45
+      });
+    }
+  }
+
+  /* 鈹€鈹€ 浼氬懠鍚哥殑鏄熼噹锛氬ぇ灏忋€侀鐜囥€佹椂闀裤€佺浉浣嶅叏閮ㄧ嫭绔嬮殢鏈?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+     姣忛鏄熸湁鑷繁鐨勫懆鏈?period 鍜屼竴涓?浜獥" duty锛氬彧鍦ㄥ懆鏈熼噷鐨勪竴灏忔
+     鏃堕棿鍐呮笎浜笎鏆楋紝鍏朵綑鏃堕棿缁存寔搴曞厜銆俻eriod 涓嶅悓 + 璧峰鍋忕Щ涓嶅悓锛?     鎵€浠ユ案杩滀笉浼氬嚭鐜版暣鐗囧悓姝ラ棯鐑併€?  ------------------------------------------------------------------- */
+  var stars = [];
+  function createStars() {
+    stars = [];
+    var n = Math.round(Math.min(260, (width * height) / 7200));
+    for (var i = 0; i < n; i++) {
+      var big = Math.random() < 0.12;          /* 灏戞暟鍑犻鏄庢樉鏇村ぇ */
+      stars.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: big ? (Math.random() * 1.1 + 1.0) : (Math.random() * 0.7 + 0.35),
+        base: Math.random() * 0.16 + 0.05,     /* 涓嶉棯鏃剁殑搴曞厜 */
+        peak: Math.random() * 0.55 + (big ? 0.42 : 0.22),
+        period: Math.random() * 7200 + 2600,   /* 2.6s 锝?9.8s 鍚勪笉鐩稿悓 */
+        duty: Math.random() * 0.34 + 0.12,     /* 浜獥鍗犲懆鏈熺殑姣斾緥 = 鏃堕暱涓嶅悓 */
+        offset: Math.random() * 12000,         /* 寮傛锛氳捣鐐瑰悇鑷敊寮€ */
+        /* 澶ф槦鍋跺皵甯︿竴鐐瑰喎鑹叉俯锛屼笉鏄叏鐧姐€傝壊鍙峰彧鏈変袱绉嶏紝寤烘槦鏃跺氨瀛樻垚鎴愬搧
+           瀛楃涓诧紝杩愯鏃朵笉鍐嶆嫾 鈥斺€?閫愬抚鎷?rgba() 鏄悓涓€绫绘氮璐癸紝瑙勬ā灏忚€屽凡 */
+        cool: Math.random() < 0.22,
+        spike: big && Math.random() < 0.5      /* 涓埆浜槦鐢诲崄瀛楀厜鑺?*/
+      });
+    }
+  }
+
+  var STAR_WARM = "rgb(255, 255, 255)";
+  var STAR_COOL = "rgb(214, 232, 255)";
+
+  function drawStars(elapsed) {
+    /* 鎸夎壊娓╁垎涓ら亶锛氱敾绗旈鑹蹭竴閬嶅彧璁句竴娆°€傞€忔槑搴︿粛閫愰鍙橈紝閭ｆ槸杩欐晥鏋滅殑鏈綋 */
+    for (var pass = 0; pass < 2; pass++) {
+      var cool = pass === 1;
+      var col = cool ? STAR_COOL : STAR_WARM;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 0.6;
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        if (!!s.cool !== cool) { continue; }
+        var ph = ((elapsed + s.offset) % s.period) / s.period;   /* 0鈫? */
+        var a = s.base;
+        if (ph < s.duty) {
+          /* 浜獥鍐呰蛋涓€鏉?sin 鍗婃尝锛氭笎浜埌宄板€煎啀娓愭殫锛屾敹灏惧共鍑€ */
+          a = s.base + Math.sin((ph / s.duty) * Math.PI) * s.peak;
+        }
+        ctx.globalAlpha = a > 1 ? 1 : a;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, TAU);
+        ctx.fill();
+
+        /* 宄板€奸檮杩戞墠闀垮嚭鍗佸瓧鍏夎姃锛屽钩鏃舵敹璧锋潵 */
+        if (s.spike && a > s.base + s.peak * 0.55) {
+          var len = s.r * 7 * ((a - s.base) / s.peak);
+          ctx.globalAlpha = (a - s.base) * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(s.x - len, s.y); ctx.lineTo(s.x + len, s.y);
+          ctx.moveTo(s.x, s.y - len); ctx.lineTo(s.x, s.y + len);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 鈹€鈹€ 娴佹槦锛氶殢鏈洪棿闅斻€侀殢鏈轰綅缃€侀殢鏈鸿搴︼紝涓€娆″彧璧颁竴棰?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+  var meteor = null;
+  var nextMeteorAt = 4000 + Math.random() * 7000;
+
+  function updateMeteor(elapsed, dt) {
+    if (!meteor) {
+      if (elapsed > nextMeteorAt) {
+        var fromLeft = Math.random() < 0.5;
+        var ang = (Math.random() * 0.30 + 0.16) * Math.PI;   /* 鏂滀笅鏂?*/
+
+        /* 閫熷害宸緱鎷夊紑鎵嶅儚鐪熺殑锛氫笁妗ｉ殢鏈猴紝鎱㈢殑鑳芥湁蹇殑鍏垎涔嬩竴銆?           骞虫柟涓€涓嬭鍒嗗竷鍋忓悜鎱㈤€熲€斺€斿揩鍒版嫋灏剧殑閭ｇ鏄皯鏁般€?*/
+        var roll = Math.random();
+        var spd;
+        if (roll < 0.34)      { spd = 0.16 + Math.random() * 0.20; }  /* 鎮犳偁椋樿繃 */
+        else if (roll < 0.82) { spd = 0.40 + Math.random() * 0.45; }  /* 甯歌 */
+        else                  { spd = 0.95 + Math.random() * 0.85; }  /* 涓€闂€岃繃 */
+
+        meteor = {
+          x: fromLeft ? -60 : width + 60,
+          y: Math.random() * height * 0.55,
+          vx: (fromLeft ? 1 : -1) * spd,
+          vy: Math.sin(ang) * spd * (Math.random() * 0.30 + 0.34),
+          life: 0,
+          /* 鎱㈢殑娲诲緱涔咃紝蹇殑涓€闂氨娌★細鎱㈡槦鑳介鍥涗簲绉?*/
+          span: (Math.random() * 500 + 620) / Math.max(0.22, spd * 0.85),
+          /* 灏惧反闀垮害璺熼€熷害鎸傞挬锛屾參鏄熷嚑涔庡彧鏄釜浜偣鍦ㄧЩ鍔?*/
+          len: (Math.random() * 60 + 34) + spd * 110,
+          w: 0.75 + spd * 0.55
+        };
+        /* 涓嬩竴棰楄绛?6锝?0 绉掞紝鎵€浠ユ槸"鏃朵笉鏃?鏉ヤ竴棰楋紝涓嶆槸杩炴垚涓?*/
+        nextMeteorAt = elapsed + 6000 + Math.random() * 14000;
+      }
+      return;
+    }
+
+    meteor.life += dt;
+    meteor.x += meteor.vx * dt;
+    meteor.y += meteor.vy * dt;
+
+    if (meteor.life > meteor.span ||
+        meteor.y > height + 80 || meteor.x < -160 || meteor.x > width + 160) {
+      meteor = null;
+      return;
+    }
+
+    /* 澶村熬閮芥贰鍑猴紝涓鏈€浜?*/
+    var k = meteor.life / meteor.span;
+    var fade = Math.sin(k * Math.PI);
+    var d = Math.sqrt(meteor.vx * meteor.vx + meteor.vy * meteor.vy) || 1;
+    var tx = meteor.x - (meteor.vx / d) * meteor.len;
+    var ty = meteor.y - (meteor.vy / d) * meteor.len;
+
+    var g = ctx.createLinearGradient(meteor.x, meteor.y, tx, ty);
+    g.addColorStop(0,    "rgba(255, 252, 240, " + (0.92 * fade) + ")");
+    g.addColorStop(0.22, "rgba(255, 226, 168, " + (0.52 * fade) + ")");
+    g.addColorStop(1,    "rgba(255, 226, 168, 0)");
+    ctx.strokeStyle = g;
+    ctx.lineWidth = meteor.w;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(meteor.x, meteor.y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    /* 澶撮儴灏忎寒鐐?*/
+    ctx.globalAlpha = fade;
+    ctx.drawImage(dotCanvas, meteor.x - 7, meteor.y - 7, 14, 14);
+    ctx.globalAlpha = 1;
+  }
+
+  function resize() {
+    width  = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.round(width  * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width  = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    centerX = width / 2;
+    centerY = height / 2;
+
+    var want = targetCount();
+    if (Math.abs(want - NUM_PARTICLES) > 300 || particles.length === 0) {
+      NUM_PARTICLES = want;
+      createGeometry();
+    }
+    /* 鏄熼噹鎸夊睆骞曞潗鏍囧瓨鐨勶紝灏哄涓€鍙樺繀椤婚噸鎾掞紝鍚﹀垯鏄熸槦浼氭尋鍦ㄦ棫鍖哄煙 */
+    createStars();
+    if (reduce) { drawFrame(FREEZE_AT); }
+  }
+
+  function drawFrame(elapsed, dt) {
+    ctx.fillStyle = T.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    /* 鏄熼噹涓庢祦鏄熺敾鍦ㄦ渶搴曞眰锛屽彧鏈夋繁绌洪粦寮€锛涗笣甯﹂殢鍚庤鍦ㄤ笂闈?*/
+    if (T.starsOn) {
+      if (stars.length === 0) { createStars(); }
+      drawStars(elapsed);
+      updateMeteor(elapsed, dt || 16);
+    }
+
+    var progressSweep = 0;
+    var progressMove = 0;
+
+    if (elapsed > SEQ_IDLE_DUR) {
+      progressSweep = Math.min(1, (elapsed - SEQ_IDLE_DUR) / SEQ_SWEEP_DUR);
+    }
+    if (elapsed > (SEQ_IDLE_DUR + SEQ_SWEEP_DUR)) {
+      progressMove = Math.min(1, (elapsed - (SEQ_IDLE_DUR + SEQ_SWEEP_DUR)) / SEQ_MOVE_DUR);
+      if (!textRevealed && progressMove > 0.1) {
+        brandText.classList.add("revealed");
+        textRevealed = true;
+      }
+    }
+
+    /* 鏋佹參鐨勬暣浣撹嚜杞?*/
+    rotY -= 0.0015;
+    rotX = Math.sin(elapsed * 0.0003) * 0.1;
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+    /* 甯冨眬浣嶇Щ锛氭闈㈠彸绉?25% 缁欐枃妗堣浣嶏紝鎵嬫満鏀逛负涓婄Щ */
+    var easeOutMove = progressMove === 1 ? 1 : 1 - Math.pow(2, -10 * progressMove);
+    var isMobile = width < 768;
+    var currentOffsetX = (isMobile ? 0 : width * 0.25) * easeOutMove;
+    var currentOffsetY = (isMobile ? -height * 0.25 : 0) * easeOutMove;
+
+    var radius = Math.min(width, height) * 0.28;
+    var sweepRadius = radius * 1.5;
+    var sweepStart = sweepRadius * 2;
+    var sweepEnd = -sweepRadius * 2;
+    var currentSweepY = sweepStart - ((sweepStart - sweepEnd) * progressSweep);
+
+    var globalScale = 1 + Math.sin(elapsed * 0.0008) * 0.03;   /* 鍛煎惛 */
+
+    /* 寮曞姏涓績骞虫粦璺熼殢 + 寮哄害娣″叆娣″嚭銆?       鐢?dt 褰掍竴鍖栫殑鎻掑€肩郴鏁帮紝杩欐牱鍦?30fps 鍜?144fps 涓婃墜鎰熶竴鑷淬€?*/
+    var k = 1 - Math.pow(0.0016, (dt || 16) / 1000);
+    mx += (mxRaw - mx) * k;
+    my += (myRaw - my) * k;
+    var ka = 1 - Math.pow(0.02, (dt || 16) / 1000);
+    gravAmt += (gravTarget - gravAmt) * ka;
+
+    /* 闂墖缂撳啿姣忓抚浠庡ご濉細鏁扮粍鏈韩鐣欑潃澶嶇敤锛屼笉閲嶆柊鍒嗛厤锛岀渷 GC */
+    sparkN = 0;
+
+    /* 浜満娣疯壊锛氭繁鑹蹭富棰樺彔鍔犲彂鍏夛紝鐧藉簳涓婚姝ｇ墖鍙犲簳锛岄兘鑳芥妸棰滆壊鍫嗘祿 */
+    ctx.globalCompositeOperation = T.blend;
+
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+
+      /* 1. 娌胯矾寰勫悜涓婃祦鍔紙璐熷彿鍗冲弽閲嶅姏锛夛紝鍒板ご鐜粫 */
+      var range = 2.2;
+      var tFlow = p.t - (elapsed * p.speedOffset);
+      tFlow = ((tFlow + 1.1) % range + range) % range - 1.1;
+
+      /* S 鏇茬嚎鏈綋 */
+      var py = tFlow * (radius * 1.2);
+      var px = -Math.sin(tFlow * Math.PI) * radius;
+      var pz =  Math.cos(tFlow * Math.PI) * (radius * 0.5);
+
+      /* 娌挎硶绾垮睍寮€鎴愬甫锛屽苟鎸?t 鎵浆鍑轰笣甯︾殑姝ｅ弽闈?*/
+      var twist = tFlow * Math.PI * 0.8;
+      var ribbonWidth = radius * 0.4;
+      var widthOffsetX = Math.cos(twist) * (p.v * ribbonWidth);
+      var widthOffsetZ = Math.sin(twist) * (p.v * ribbonWidth);
+
+      /* 2. 鏈夋満娉㈠姩锛屽儚鍦ㄦ按閲岃捣浼?*/
+      var waveTime = elapsed * 0.0008 + p.noisePhase;
+      var waveX = Math.sin(waveTime) * 12 + Math.cos(py * 0.01 + waveTime) * 8;
+      var waveY = Math.cos(waveTime * 0.9) * 8;
+      var waveZ = Math.sin(waveTime * 1.1) * 12 + Math.sin(px * 0.01 - waveTime) * 8;
+
+      var finalX = (px + widthOffsetX + p.noiseX + waveX) * globalScale;
+      var finalY = (py + p.noiseY + waveY) * globalScale;
+      var finalZ = (pz + widthOffsetZ + p.noiseZ + waveZ) * globalScale;
+
+      /* 3. 涓夌淮鐩告満鏃嬭浆 */
+      var y1 = finalY * cosX - finalZ * sinX;
+      var z1 = finalY * sinX + finalZ * cosX;
+      var x2 = finalX * cosY + z1 * sinY;
+      var z2 = -finalX * sinY + z1 * cosY;
+
+      /* 4. 鎶曞奖钀藉睆 */
+      if (z2 <= -focalLength) { continue; }
+      var scale = focalLength / (focalLength + z2);
+      var drawX = centerX + currentOffsetX + x2 * scale;
+      var drawY = centerY + currentOffsetY + y1 * scale;
+      var drawSize = p.baseSize * scale;
+
+      /* 鈹€鈹€ 榧犳爣寮曞姏锛氬湪灞忓箷绌洪棿涓婂仛锛屾墍瑙佸嵆鎵€寰?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+         杩戝寮恒€佽繙澶勮“鍑忎负闆讹紙骞虫粦鏍革紝涓嶄細鍦ㄨ竟鐣屼笂绐佺劧涓€璺筹級銆?         姣忛绮掑瓙鏈夎嚜宸辩殑 pull 绯绘暟锛屾墍浠ユ祦浣撴槸"琚壍鍔?鑰屼笉鏄暣鍧楀钩绉汇€?         鎺ㄦ尳鏂瑰悜鐢?gravDir 鍐冲畾锛氶粯璁ゅ惛锛屾寜浣忛紶鏍囧弽鍚戞枼銆?            */
+      if (gravAmt > 0.001) {
+        var gdx = drawX - mx;
+        var gdy = drawY - my;
+        var gd2 = gdx * gdx + gdy * gdy;
+        if (gd2 < GRAV_R2) {
+          var gd = Math.sqrt(gd2) || 0.0001;
+          /* 骞虫粦鏍?(1 - d/R)^2锛氫腑蹇冩渶寮猴紝杈圭晫姝ｅソ褰掗浂 */
+          var fall = 1 - gd / GRAV_R;
+          fall *= fall;
+          var pull = fall * gravAmt * p.pull * gravDir * GRAV_MAX;
+          drawX -= (gdx / gd) * pull;
+          drawY -= (gdy / gd) * pull;
+          /* 琚嫿鍔ㄧ殑绮掑瓙鍚屾椂鎻愪寒涓€鐐癸紝璺熺潃榧犳爣褰㈡垚涓€鍥寒鍖?*/
+          hotBoost = fall;
+        } else {
+          hotBoost = 0;
+        }
+      } else {
+        hotBoost = 0;
+      }
+
+      if (progressSweep === 0 || finalY < currentSweepY) {
+        /* 鏈鎵埌锛氱暀涓€鐐瑰簳鍏夛紝璁╂祦鍔ㄧ湅寰楄銆傚悓鑹插悓閫忔槑搴︼紝鐩存帴鏀掓垚涓€鎵?*/
+        dimArr[dimLen] = drawX;
+        dimArr[dimLen + 1] = drawY;
+        dimArr[dimLen + 2] = drawSize;
+        dimLen += 3;
+      } else {
+        /* 宸叉壂杩囷細鎸夌旱鍚戜綅缃槧灏勮壊鐩?*/
+        var normalizedY = (finalY + radius) / (radius * 2);
+        normalizedY = Math.max(0, Math.min(1, normalizedY));
+
+        /* 鎵弿鍓嶆部鐨勯珮鍏夛細绮掑瓙娴佽繘杩欎竴甯︽椂鐖嗕寒涓€涓嬨€傛敀杩涢€忔槑搴︽。浣嶏紝
+           寰幆缁撴潫鍚庝竴妗ｄ竴鍒凤紙瑙?flushSweep锛?*/
+        var distToSweep = Math.abs(finalY - currentSweepY);
+        if (T.glowOn && distToSweep < 60 && progressSweep < 1) {
+          var swT = ((1 - distToSweep / 60) * (SWEEP_TIERS - 1) + 0.5) | 0;
+          var sa = swArr[swT], sL = swLen[swT];
+          sa[sL] = drawX; sa[sL + 1] = drawY;
+          swLen[swT] = sL + 2;
+        }
+
+        if (p.gold || p.nstar) {
+          /* 闂墖涓庢槦鏄熶笉鍦ㄨ繖閲岀敾锛氬畠浠鐢ㄨ嚜宸辩殑娣疯壊妯″紡锛屾贩鍦ㄤ富寰幆閲?             浼氳涓濆甫鐨?multiply / lighter 涓€璧峰悶鎺夛紙鐧藉簳閲戣壊鍙樺湡榛勫氨鏄?             杩欎箞鏉ョ殑锛夈€傝繖閲屽彧绠楀ソ浜害鏀掕繘缂撳啿锛屽惊鐜粨鏉熷悗鍗曠嫭鍑哄浘銆?*/
+          var gl, ssz = drawSize;
+          if (p.nstar) {
+            /* 鏄熻蛋鎱㈣妭濂忥細鍛ㄦ湡闀裤€佹鏂逛綆锛屼寒宄版槸"鍛煎惛"寮忕殑涓€娑ㄤ竴钀?*/
+            gl = (Math.sin(elapsed * p.nsSpeed + p.nsPhase) + 1) * 0.5;
+            gl = Math.pow(gl, p.nsSharp);
+            ssz = drawSize * p.nsSize;
+          } else {
+            /* 闂墖璧板揩鑺傚锛氭鏂归珮锛屼寒宄扮煭淇冿紝鍍忛噾绠旂炕闈㈤偅涓€涓?*/
+            gl = (Math.sin(elapsed * p.glSpeed + p.glPhase) + 1) * 0.5;
+            gl = Math.pow(gl, p.glSharp);
+          }
+          sparkN++;
+          if (sparkBuf.length < sparkN) { sparkBuf.push({}); }
+          var sb = sparkBuf[sparkN - 1];
+          sb.x = drawX; sb.y = drawY; sb.s = ssz;
+          sb.gl = gl; sb.hot = hotBoost; sb.star = p.nstar;
+        } else {
+          /* 涓嶅綋鍦虹敾锛氭妸鍧愭爣涓㈣繘"鑹茬浉妗?銆傚悓涓€涓《閲岀殑绮掑瓙棰滆壊鍜岄€忔槑搴?             瀹屽叏涓€鏍凤紝鍐插埛鏃跺彧鍒囦竴娆＄姸鎬佸氨鑳芥妸鏁存《鍒峰畬銆?             涓婁竴鐗堟槸姣忛鐜版嫾涓€涓?hsl() 瀛楃涓插啀 setFillStyle 鈥斺€?涓€甯?             4500 娆″瓧绗︿覆鍒嗛厤 + 4500 娆?CSS 棰滆壊瑙ｆ瀽 + 4500 娆＄姸鎬佸垏鎹紝
+             鍗″氨鏄崱鍦ㄨ繖閲岋紝璺熺矑瀛愭暟鍏跺疄鍏崇郴涓嶅ぇ銆?*/
+          var hb = (normalizedY * HUE_BINS) | 0;
+          if (hb >= HUE_BINS) { hb = HUE_BINS - 1; }
+          var ht = (hotBoost * (HOT_TIERS - 1) + 0.5) | 0;
+          var bIdx = ht * HUE_BINS + hb;
+          var barr = bkt[bIdx], bL = bktLen[bIdx];
+          barr[bL] = drawX;
+          barr[bL + 1] = drawY;
+          barr[bL + 2] = drawSize * 1.25;
+          bktLen[bIdx] = bL + 3;
+
+          /* 婧㈠厜鏍稿彧缁欐渶绮楃殑閭ｄ竴灏忔挳绮掑瓙锛堢害涓€鎴愶級銆備笂涓€鐗堟槸 4500 棰楀叏涓婏紝
+             姣忛涓€娆″甫缂╂斁鐨?drawImage 鈥斺€?閭ｆ槸 canvas 鐨勫ご鍙峰抚鐜囨潃鎵嬨€?             瀹為檯涓婂厜鏅曢潬瀵嗗害鍙犲姞灏卞锛屽叏涓婄函灞炴氮璐广€?*/
+          if (T.coreGlow > 0 && p.baseSize > 1.15) {
+            glowArr[glowLen] = drawX;
+            glowArr[glowLen + 1] = drawY;
+            glowArr[glowLen + 2] = drawSize * T.coreScale;
+            glowLen += 3;
+          }
+        }
+      }
+    }
+
+    /* 涓讳綋鍒嗘壒鍐插埛锛氭殫绮掋€佸僵鑹叉《銆佹壂鎻忛珮鍏夈€佹孩鍏夋牳銆傛瘡鎵瑰彧鍒囦竴娆＄姸鎬?*/
+    flushDim();
+    flushBuckets();
+    flushSweep();
+    flushGlow();
+
+    /* 涓濆甫鐢诲畬锛岄€€鍑轰富娣疯壊锛屽啀鎶婇棯鐗囧拰鏄熸槦鐩栦笂鍘?*/
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    drawSparks();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  /* 鈹€鈹€ 鎵归噺鍐插埛 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+     canvas 鐨勫紑閿€澶уご浠庢潵涓嶆槸鐢诲灏戜釜鐭╁舰锛岃€屾槸鍒囧灏戞鐘舵€併€?     鎵€浠ヤ富寰幆鍙礋璐ｇ畻鍧愭爣銆佹敀鎵规锛岀湡姝ｅ嚭鍥鹃泦涓湪杩欎笁涓嚱鏁伴噷銆?  ------------------------------------------------------------------- */
+  function flushDim() {
+    if (dimLen === 0) { return; }
+    ctx.globalAlpha = T.alphaOff;
+    ctx.fillStyle = T.dim;
+    for (var j = 0; j < dimLen; j += 3) {
+      var s = dimArr[j + 2];
+      ctx.fillRect(dimArr[j], dimArr[j + 1], s, s);
+    }
+    dimLen = 0;
+  }
+
+  /* 鎵弿鍓嶆部楂樺厜锛氬彧鍦ㄥ紑鍦虹殑鎵弿闃舵鏈夊唴瀹癸紝鎵畬灏变竴鐩存槸绌虹殑锛?     鎵€浠ヨ繖閲岀殑寰幆骞虫椂鐩存帴绌鸿浆杩囧幓锛屼笉浜х敓浠讳綍寮€閿€ */
+  function flushSweep() {
+    for (var t = 0; t < SWEEP_TIERS; t++) {
+      var L = swLen[t];
+      if (L === 0) { continue; }
+      ctx.globalAlpha = ((t + 0.5) / SWEEP_TIERS) * 0.8;
+      var arr = swArr[t];
+      for (var j = 0; j < L; j += 2) {
+        ctx.drawImage(dotCanvas, arr[j] - 8, arr[j + 1] - 8, 16, 16);
+      }
+      swLen[t] = 0;
+    }
+  }
+
+  function flushBuckets() {
+    for (var b = 0; b < NBUCKET; b++) {
+      var L = bktLen[b];
+      if (L === 0) { continue; }
+      ctx.globalAlpha = T._pa[(b / HUE_BINS) | 0];
+      ctx.fillStyle = T._pal[b];
+      var arr = bkt[b];
+      for (var j = 0; j < L; j += 3) {
+        var s = arr[j + 2];
+        ctx.fillRect(arr[j], arr[j + 1], s, s);
+      }
+      bktLen[b] = 0;
+    }
+  }
+
+  function flushGlow() {
+    if (glowLen === 0) { return; }
+    ctx.globalAlpha = T.coreGlow;
+    for (var j = 0; j < glowLen; j += 3) {
+      var s = glowArr[j + 2];
+      ctx.drawImage(dotCanvas, glowArr[j] - s / 2, glowArr[j + 1] - s / 2, s, s);
+    }
+    glowLen = 0;
+  }
+
+  /* 鈹€鈹€ 闂墖涓庢槦鍏夊崟鐙嚭鍥?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+     鍒嗕袱閬嶇敾锛屾瘡閬嶅彧鍒囦竴娆℃贩鑹叉ā寮忥紝閬垮厤閫愰鍒囨崲锛堥偅鏄?canvas 鐨勬€ц兘
+     姣掕嵂锛夈€傛瘡棰楃殑鏋勬垚鏄細鍏夋檿 鈫?鐗囪韩 鈫?鑺偣锛屼笁灞傜敱澶栧埌鍐呮敹鏉燂紝
+     鎵€浠ヤ寒宄颁笂鐪嬪埌鐨勬槸涓€涓?娓呮櫚鐨勭偣"甯︿竴鍦堝厜锛岃€屼笉鏄竴鍥㈢硦銆?  ------------------------------------------------------------------- */
+  function drawSparks() {
+    if (sparkN === 0) { return; }
+    var pass, cfg, i, sb, gl, s, hs, ha, bs;
+    for (pass = 0; pass < 2; pass++) {
+      cfg = pass === 0 ? T.spark : T.nstar;
+      var isStar = pass === 1;
+      var halo = haloOf(cfg.halo);
+      /* 鐗囪韩涓庤姱鐨勫€嶇巼锛氫寒搴曚富棰橀潬"灏忚€屽疄"鍙栬儨锛屾墍浠ュ彲浠ユ寜涓婚璋?*/
+      var bodyK = cfg.body || (isStar ? 1.5 : 1.7);
+      var coreK = cfg.coreK || (isStar ? 0.9 : 0.8);
+      var base = isStar ? 0.46 : 0.26;
+      /* 棰滆壊瀛楃涓插湪杩欓噷鍚勬嫾涓€娆″氨澶燂紝鍒斁杩涢€愰鐨勫惊鐜噷 */
+      var bodyCol = "rgb(" + cfg.rgb + ")";
+      var coreCol = "rgb(" + cfg.core + ")";
+      ctx.globalCompositeOperation = cfg.blend;
+
+      /* 鍏夋檿鍗曠嫭璧颁竴閬嶏細瀹冩槸 drawImage锛岃窡 fillRect 娣峰湪涓€璧蜂細鏉ュ洖鎹㈢敾绗?*/
+      if (halo && cfg.haloK > 0) {
+        for (i = 0; i < sparkN; i++) {
+          sb = sparkBuf[i];
+          if (isStar !== !!sb.star) { continue; }
+          gl = sb.gl;
+          if (gl <= 0.3) { continue; }   /* 骞虫椂鍙槸涓€绮掑共鍑€鐨勭偣锛屼笉甯︽檿 */
+          s = sb.s;
+          hs = s * (isStar ? 7 + gl * 12 : 4.5 + gl * 8);
+          ha = (gl - 0.3) * 1.5 * cfg.haloK;
+          ctx.globalAlpha = ha > 1 ? 1 : ha;
+          ctx.drawImage(halo, sb.x - hs / 2, sb.y - hs / 2, hs, hs);
+        }
+      }
+
+      /* 鐗囪韩锛氭槦鏄熺敾鍦嗭紙鏄熸槸鐐瑰厜婧愶級锛岄棯鐗囩敾鏂癸紙閲戠當鏄湁闈㈢殑锛?*/
+      ctx.fillStyle = bodyCol;
+      for (i = 0; i < sparkN; i++) {
+        sb = sparkBuf[i];
+        if (isStar !== !!sb.star) { continue; }
+        gl = sb.gl; s = sb.s;
+        var a = (base + gl * (1 - base)) * cfg.alpha * (1 + sb.hot * 0.5);
+        ctx.globalAlpha = a > 1 ? 1 : a;
+        bs = s * bodyK;
+        if (bs < 0.8) { bs = 0.8; }      /* 灏忎簬涓€涓儚绱犵瓑浜庢病鐢?*/
+        if (isStar) {
+          ctx.beginPath();
+          ctx.arc(sb.x, sb.y, bs * 0.5, 0, TAU);
+          ctx.fill();
+        } else {
+          ctx.fillRect(sb.x - bs * 0.5, sb.y - bs * 0.5, bs, bs);
+        }
+      }
+
+      /* 鑺偣锛氫寒宄版椂涓績閭ｄ竴灏忓潡鎻愬埌杩戜箮绾壊锛岃繖灏辨槸"娓呮櫚"鐨勬潵婧?*/
+      ctx.fillStyle = coreCol;
+      for (i = 0; i < sparkN; i++) {
+        sb = sparkBuf[i];
+        if (isStar !== !!sb.star) { continue; }
+        gl = sb.gl;
+        if (gl <= 0.42) { continue; }
+        var ca = (gl - 0.42) * 1.7 * cfg.alpha;
+        ctx.globalAlpha = ca > 1 ? 1 : ca;
+        var csz = sb.s * coreK;
+        if (csz < 0.8) { csz = 0.8; }
+        ctx.fillRect(sb.x - csz * 0.5, sb.y - csz * 0.5, csz, csz);
+      }
+    }
+  }
+
+  var START_TIME = Date.now();
+  var lastTick = START_TIME;
+  function animate() {
+    var now = Date.now();
+    var dt = now - lastTick;
+    lastTick = now;
+    /* 鍒囨爣绛鹃〉鍥炴潵鏃?dt 浼氭槸濂藉嚑绉掞紝澶逛竴涓嬮槻姝㈡祦鏄熺灛绉诲嚭灞?*/
+    if (dt > 64) { dt = 64; }
+    drawFrame(now - START_TIME, dt);
+    requestAnimationFrame(animate);
+  }
+
+  /* 鈹€鈹€ 鍚姩 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(STORE_KEY); } catch (e) { savedTheme = null; }
+
+  window.addEventListener("resize", resize);
+  resize();
+  applyTheme(savedTheme || "deep-space");
+
+  if (reduce) {
+    /* 鍑忓急鍔ㄦ晥锛氬畾鏍煎湪鎴愮墖鐘舵€侊紝鏂囨鐩存帴鏄剧ず锛屼笉璺戝惊鐜?*/
+    brandText.classList.add("revealed");
+    textRevealed = true;
+    drawFrame(FREEZE_AT);
+  } else {
+    animate();
+  }
+})();
+</script>
+</body>
+</html>

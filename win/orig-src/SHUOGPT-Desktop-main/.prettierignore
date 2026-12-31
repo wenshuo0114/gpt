@@ -1,0 +1,12 @@
+node_modules
+dist
+.output
+.vinxi
+SHUOGPT-linux-x64
+SHUOGPT-win32-x64
+SHUOGPT-*-portable
+shuogpt-desktop-scaffold-source-with-make
+pnpm-lock.yaml
+package-lock.json
+bun.lock
+routeTree.gen.ts

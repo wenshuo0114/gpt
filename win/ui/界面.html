@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>
+/* Windows 版桥：把原界面的 webkit.messageHandlers 接到 pywebview 上 */
+(function () {
+  var 排队 = [];
+  function 发(通道, 原文) {
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.rpc) {
+      try { window.pywebview.api.rpc(通道, String(原文)); } catch (e) {}
+    } else { 排队.push([通道, String(原文)]); }
+  }
+  function 通道(名) { return { postMessage: function (s) { 发(名, s); } }; }
+  window.webkit = { messageHandlers: {
+    ui: 通道('ui'), contacts: 通道('contacts'), translate: 通道('translate'), talk: 通道('talk')
+  } };
+  window.addEventListener('pywebviewready', function () {
+    for (var i = 0; i < 排队.length; i++) { 发(排队[i][0], 排队[i][1]); }
+    排队.length = 0;
+  });
+})();
+</script>
+<title>舒格</title>
+<style>
+  html {
+    --background: oklch(1.000 0.047 236.0);
+    --foreground: oklch(0.125 0.030 119.0);
+    --surface: oklch(1.000 0.055 256.0);
+    --surface-2: oklch(1.000 0.061 268.0);
+    --card: oklch(1.000 0.055 256.0);
+    --card-foreground: oklch(0.125 0.030 119.0);
+    --popover: oklch(1.000 0.055 256.0);
+    --popover-foreground: oklch(0.125 0.030 119.0);
+    --primary: oklch(0.560 0.121 245.0);
+    --primary-foreground: oklch(0.990 0.003 245.0);
+    --secondary: oklch(0.830 0.063 222.0);
+    --secondary-foreground: oklch(0.990 0.003 222.0);
+    --muted: oklch(0.955 0.055 256.0);
+    --muted-foreground: oklch(0.280 0.044 224.0);
+    --accent: oklch(0.850 0.160 235.0);
+    --accent-foreground: oklch(0.125 0.030 119.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --destructive-foreground: oklch(0.990 0.003 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --border: oklch(0.715 0.083 217.0);
+    --border-strong: oklch(0.720 0.195 245.0);
+    --input: oklch(1.000 0.083 245.0);
+    --ring: oklch(0.560 0.121 245.0);
+    --text-strong: oklch(0.310 0.048 119.0);
+    --text-subtle: oklch(0.400 0.044 224.0);
+    --text-faint: oklch(0.760 0.047 119.0);
+    --placeholder: oklch(0.400 0.044 224.0);
+    --bg-disabled: oklch(1.000 0.033 236.0);
+    --sidebar: oklch(1.000 0.050 202.0);
+    --sidebar-foreground: oklch(0.125 0.030 119.0);
+    --sidebar-accent: oklch(1.000 0.044 283.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 119.0);
+    --sidebar-border: oklch(0.810 0.083 202.0);
+    --sidebar-primary: oklch(0.560 0.121 245.0);
+    --sidebar-ring: oklch(0.560 0.121 245.0);
+    --点缀: oklch(0.800 0.088 245.0);
+    --点缀暗: oklch(0.660 0.077 245.0);
+    --点缀二: oklch(0.900 0.066 235.0);
+    --点缀二暗: oklch(0.740 0.077 235.0);
+    --底: var(--background);
+    --字: var(--foreground);
+    --淡: var(--muted-foreground);
+    --栏: var(--sidebar);
+    --线: var(--border);
+    --选: var(--sidebar-accent);
+    --框: var(--surface);
+    --主: var(--primary);
+    --主字: var(--primary-foreground);
+    --字号: 16px;
+    color-scheme: light;
+  }
+  html[data-主题="深色"] {
+    --background: oklch(0.435 0.027 210.0);
+    --foreground: oklch(1.000 0.014 260.0);
+    --surface: oklch(0.460 0.030 210.0);
+    --surface-2: oklch(0.500 0.033 210.0);
+    --card: oklch(0.460 0.030 210.0);
+    --card-foreground: oklch(1.000 0.014 260.0);
+    --popover: oklch(0.460 0.030 210.0);
+    --popover-foreground: oklch(1.000 0.014 260.0);
+    --primary: oklch(0.820 0.066 229.0);
+    --primary-foreground: oklch(0.180 0.028 229.0);
+    --secondary: oklch(0.540 0.109 210.0);
+    --secondary-foreground: oklch(0.980 0.011 210.0);
+    --muted: oklch(0.570 0.030 210.0);
+    --muted-foreground: oklch(0.945 0.011 210.0);
+    --accent: oklch(0.780 0.110 257.0);
+    --accent-foreground: oklch(1.000 0.014 260.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --destructive-foreground: oklch(0.990 0.003 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --border: oklch(0.570 0.028 203.0);
+    --border-strong: oklch(0.705 0.083 229.0);
+    --input: oklch(0.540 0.044 224.0);
+    --ring: oklch(0.820 0.066 229.0);
+    --text-strong: oklch(1.000 0.006 260.0);
+    --text-subtle: oklch(1.000 0.011 210.0);
+    --text-faint: oklch(0.720 0.011 260.0);
+    --placeholder: oklch(1.000 0.011 210.0);
+    --bg-disabled: oklch(0.435 0.027 210.0);
+    --sidebar: oklch(0.430 0.056 210.0);
+    --sidebar-foreground: oklch(1.000 0.014 260.0);
+    --sidebar-accent: oklch(0.490 0.061 210.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 260.0);
+    --sidebar-border: oklch(0.570 0.028 210.0);
+    --sidebar-primary: oklch(0.820 0.066 229.0);
+    --sidebar-ring: oklch(0.820 0.066 229.0);
+    --点缀: oklch(0.800 0.088 229.0);
+    --点缀暗: oklch(0.660 0.077 229.0);
+    --点缀二: oklch(0.900 0.066 257.0);
+    --点缀二暗: oklch(0.740 0.077 257.0);
+    color-scheme: dark;
+  }
+  html[data-套="蒂芙尼"] {
+    --background: oklch(1.000 0.047 216.0);
+    --foreground: oklch(0.125 0.030 99.0);
+    --surface: oklch(1.000 0.055 236.0);
+    --card: oklch(1.000 0.055 236.0);
+    --popover: oklch(1.000 0.055 236.0);
+    --surface-2: oklch(1.000 0.061 248.0);
+    --primary: oklch(0.560 0.121 186.0);
+    --ring: oklch(0.560 0.121 186.0);
+    --sidebar-primary: oklch(0.560 0.121 186.0);
+    --sidebar-ring: oklch(0.560 0.121 186.0);
+    --accent: oklch(0.850 0.160 205.0);
+    --secondary: oklch(0.830 0.063 202.0);
+    --muted: oklch(0.955 0.055 236.0);
+    --muted-foreground: oklch(0.280 0.044 204.0);
+    --border: oklch(0.715 0.083 197.0);
+    --border-strong: oklch(0.720 0.195 186.0);
+    --input: oklch(1.000 0.083 186.0);
+    --sidebar: oklch(1.000 0.050 182.0);
+    --sidebar-accent: oklch(1.000 0.044 263.0);
+    --sidebar-border: oklch(0.810 0.083 182.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 186.0);
+    --secondary-foreground: oklch(0.990 0.005 202.0);
+    --text-strong: oklch(0.190 0.087 99.0);
+    --text-faint: oklch(0.640 0.085 99.0);
+    --accent-foreground: oklch(0.125 0.030 99.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 99.0);
+    --popover-foreground: oklch(0.125 0.030 99.0);
+    --sidebar-foreground: oklch(0.125 0.030 99.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 99.0);
+    --text-subtle: oklch(0.280 0.044 204.0);
+    --placeholder: oklch(0.280 0.044 204.0);
+    --bg-disabled: oklch(1.000 0.047 216.0);
+    --点缀: oklch(0.680 0.160 186.0);
+    --点缀暗: oklch(0.540 0.140 186.0);
+    --点缀二: oklch(0.780 0.120 205.0);
+    --点缀二暗: oklch(0.620 0.140 205.0);
+  }
+  html[data-套="蒂芙尼"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 190.0);
+    --foreground: oklch(1.000 0.014 240.0);
+    --surface: oklch(0.460 0.030 190.0);
+    --card: oklch(0.460 0.030 190.0);
+    --popover: oklch(0.460 0.030 190.0);
+    --surface-2: oklch(0.500 0.033 190.0);
+    --primary: oklch(0.820 0.066 170.0);
+    --ring: oklch(0.820 0.066 170.0);
+    --sidebar-primary: oklch(0.820 0.066 170.0);
+    --sidebar-ring: oklch(0.820 0.066 170.0);
+    --accent: oklch(0.780 0.110 227.0);
+    --secondary: oklch(0.540 0.109 190.0);
+    --muted: oklch(0.570 0.030 190.0);
+    --muted-foreground: oklch(0.945 0.011 190.0);
+    --border: oklch(0.570 0.028 183.0);
+    --border-strong: oklch(0.705 0.083 170.0);
+    --input: oklch(0.540 0.044 204.0);
+    --sidebar: oklch(0.430 0.056 190.0);
+    --sidebar-accent: oklch(0.490 0.061 190.0);
+    --sidebar-border: oklch(0.570 0.028 190.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 170.0);
+    --secondary-foreground: oklch(0.980 0.020 190.0);
+    --text-strong: oklch(0.980 0.010 240.0);
+    --text-faint: oklch(0.600 0.020 240.0);
+    --accent-foreground: oklch(1.000 0.014 240.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 240.0);
+    --popover-foreground: oklch(1.000 0.014 240.0);
+    --sidebar-foreground: oklch(1.000 0.014 240.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 240.0);
+    --text-subtle: oklch(0.945 0.011 190.0);
+    --placeholder: oklch(0.945 0.011 190.0);
+    --bg-disabled: oklch(0.435 0.027 190.0);
+    --点缀: oklch(0.680 0.160 170.0);
+    --点缀暗: oklch(0.540 0.140 170.0);
+    --点缀二: oklch(0.780 0.120 227.0);
+    --点缀二暗: oklch(0.620 0.140 227.0);
+  }
+  html[data-套="海洋"] {
+    --background: oklch(1.000 0.047 256.0);
+    --foreground: oklch(0.125 0.030 139.0);
+    --surface: oklch(1.000 0.055 276.0);
+    --card: oklch(1.000 0.055 276.0);
+    --popover: oklch(1.000 0.055 276.0);
+    --surface-2: oklch(1.000 0.061 288.0);
+    --primary: oklch(0.560 0.121 235.0);
+    --ring: oklch(0.560 0.121 235.0);
+    --sidebar-primary: oklch(0.560 0.121 235.0);
+    --sidebar-ring: oklch(0.560 0.121 235.0);
+    --accent: oklch(0.850 0.160 195.0);
+    --secondary: oklch(0.830 0.063 242.0);
+    --muted: oklch(0.955 0.055 276.0);
+    --muted-foreground: oklch(0.280 0.044 244.0);
+    --border: oklch(0.715 0.083 237.0);
+    --border-strong: oklch(0.720 0.195 235.0);
+    --input: oklch(1.000 0.083 235.0);
+    --sidebar: oklch(1.000 0.050 222.0);
+    --sidebar-accent: oklch(1.000 0.044 303.0);
+    --sidebar-border: oklch(0.810 0.083 222.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 235.0);
+    --secondary-foreground: oklch(0.990 0.005 242.0);
+    --text-strong: oklch(0.190 0.087 139.0);
+    --text-faint: oklch(0.640 0.085 139.0);
+    --accent-foreground: oklch(0.125 0.030 139.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 139.0);
+    --popover-foreground: oklch(0.125 0.030 139.0);
+    --sidebar-foreground: oklch(0.125 0.030 139.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 139.0);
+    --text-subtle: oklch(0.280 0.044 244.0);
+    --placeholder: oklch(0.280 0.044 244.0);
+    --bg-disabled: oklch(1.000 0.047 256.0);
+    --点缀: oklch(0.680 0.160 235.0);
+    --点缀暗: oklch(0.540 0.140 235.0);
+    --点缀二: oklch(0.780 0.120 195.0);
+    --点缀二暗: oklch(0.620 0.140 195.0);
+  }
+  html[data-套="海洋"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 230.0);
+    --foreground: oklch(1.000 0.014 280.0);
+    --surface: oklch(0.460 0.030 230.0);
+    --card: oklch(0.460 0.030 230.0);
+    --popover: oklch(0.460 0.030 230.0);
+    --surface-2: oklch(0.500 0.033 230.0);
+    --primary: oklch(0.820 0.066 219.0);
+    --ring: oklch(0.820 0.066 219.0);
+    --sidebar-primary: oklch(0.820 0.066 219.0);
+    --sidebar-ring: oklch(0.820 0.066 219.0);
+    --accent: oklch(0.780 0.110 217.0);
+    --secondary: oklch(0.540 0.109 230.0);
+    --muted: oklch(0.570 0.030 230.0);
+    --muted-foreground: oklch(0.945 0.011 230.0);
+    --border: oklch(0.570 0.028 223.0);
+    --border-strong: oklch(0.705 0.083 219.0);
+    --input: oklch(0.540 0.044 244.0);
+    --sidebar: oklch(0.430 0.056 230.0);
+    --sidebar-accent: oklch(0.490 0.061 230.0);
+    --sidebar-border: oklch(0.570 0.028 230.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 219.0);
+    --secondary-foreground: oklch(0.980 0.020 230.0);
+    --text-strong: oklch(0.980 0.010 280.0);
+    --text-faint: oklch(0.600 0.020 280.0);
+    --accent-foreground: oklch(1.000 0.014 280.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 280.0);
+    --popover-foreground: oklch(1.000 0.014 280.0);
+    --sidebar-foreground: oklch(1.000 0.014 280.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 280.0);
+    --text-subtle: oklch(0.945 0.011 230.0);
+    --placeholder: oklch(0.945 0.011 230.0);
+    --bg-disabled: oklch(0.435 0.027 230.0);
+    --点缀: oklch(0.680 0.160 219.0);
+    --点缀暗: oklch(0.540 0.140 219.0);
+    --点缀二: oklch(0.780 0.120 217.0);
+    --点缀二暗: oklch(0.620 0.140 217.0);
+  }
+  html[data-套="青瓷"] {
+    --background: oklch(1.000 0.047 211.0);
+    --foreground: oklch(0.125 0.030 94.0);
+    --surface: oklch(1.000 0.055 231.0);
+    --card: oklch(1.000 0.055 231.0);
+    --popover: oklch(1.000 0.055 231.0);
+    --surface-2: oklch(1.000 0.061 243.0);
+    --primary: oklch(0.560 0.121 178.0);
+    --ring: oklch(0.560 0.121 178.0);
+    --sidebar-primary: oklch(0.560 0.121 178.0);
+    --sidebar-ring: oklch(0.560 0.121 178.0);
+    --accent: oklch(0.850 0.160 200.0);
+    --secondary: oklch(0.830 0.063 197.0);
+    --muted: oklch(0.955 0.055 231.0);
+    --muted-foreground: oklch(0.280 0.044 199.0);
+    --border: oklch(0.715 0.083 192.0);
+    --border-strong: oklch(0.720 0.195 178.0);
+    --input: oklch(1.000 0.083 178.0);
+    --sidebar: oklch(1.000 0.050 177.0);
+    --sidebar-accent: oklch(1.000 0.044 258.0);
+    --sidebar-border: oklch(0.810 0.083 177.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 178.0);
+    --secondary-foreground: oklch(0.990 0.005 197.0);
+    --text-strong: oklch(0.190 0.087 94.0);
+    --text-faint: oklch(0.640 0.085 94.0);
+    --accent-foreground: oklch(0.125 0.030 94.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 94.0);
+    --popover-foreground: oklch(0.125 0.030 94.0);
+    --sidebar-foreground: oklch(0.125 0.030 94.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 94.0);
+    --text-subtle: oklch(0.280 0.044 199.0);
+    --placeholder: oklch(0.280 0.044 199.0);
+    --bg-disabled: oklch(1.000 0.047 211.0);
+    --点缀: oklch(0.680 0.160 178.0);
+    --点缀暗: oklch(0.540 0.140 178.0);
+    --点缀二: oklch(0.780 0.120 200.0);
+    --点缀二暗: oklch(0.620 0.140 200.0);
+  }
+  html[data-套="青瓷"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 185.0);
+    --foreground: oklch(1.000 0.014 235.0);
+    --surface: oklch(0.460 0.030 185.0);
+    --card: oklch(0.460 0.030 185.0);
+    --popover: oklch(0.460 0.030 185.0);
+    --surface-2: oklch(0.500 0.033 185.0);
+    --primary: oklch(0.820 0.066 162.0);
+    --ring: oklch(0.820 0.066 162.0);
+    --sidebar-primary: oklch(0.820 0.066 162.0);
+    --sidebar-ring: oklch(0.820 0.066 162.0);
+    --accent: oklch(0.780 0.110 222.0);
+    --secondary: oklch(0.540 0.109 185.0);
+    --muted: oklch(0.570 0.030 185.0);
+    --muted-foreground: oklch(0.945 0.011 185.0);
+    --border: oklch(0.570 0.028 178.0);
+    --border-strong: oklch(0.705 0.083 162.0);
+    --input: oklch(0.540 0.044 199.0);
+    --sidebar: oklch(0.430 0.056 185.0);
+    --sidebar-accent: oklch(0.490 0.061 185.0);
+    --sidebar-border: oklch(0.570 0.028 185.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 162.0);
+    --secondary-foreground: oklch(0.980 0.020 185.0);
+    --text-strong: oklch(0.980 0.010 235.0);
+    --text-faint: oklch(0.600 0.020 235.0);
+    --accent-foreground: oklch(1.000 0.014 235.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 235.0);
+    --popover-foreground: oklch(1.000 0.014 235.0);
+    --sidebar-foreground: oklch(1.000 0.014 235.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 235.0);
+    --text-subtle: oklch(0.945 0.011 185.0);
+    --placeholder: oklch(0.945 0.011 185.0);
+    --bg-disabled: oklch(0.435 0.027 185.0);
+    --点缀: oklch(0.680 0.160 162.0);
+    --点缀暗: oklch(0.540 0.140 162.0);
+    --点缀二: oklch(0.780 0.120 222.0);
+    --点缀二暗: oklch(0.620 0.140 222.0);
+  }
+  html[data-套="紫罗兰"] {
+    --background: oklch(1.000 0.047 336.0);
+    --foreground: oklch(0.125 0.030 219.0);
+    --surface: oklch(1.000 0.055 356.0);
+    --card: oklch(1.000 0.055 356.0);
+    --popover: oklch(1.000 0.055 356.0);
+    --surface-2: oklch(1.000 0.061 8.0);
+    --primary: oklch(0.560 0.121 305.0);
+    --ring: oklch(0.560 0.121 305.0);
+    --sidebar-primary: oklch(0.560 0.121 305.0);
+    --sidebar-ring: oklch(0.560 0.121 305.0);
+    --accent: oklch(0.850 0.160 348.0);
+    --secondary: oklch(0.830 0.063 322.0);
+    --muted: oklch(0.955 0.055 356.0);
+    --muted-foreground: oklch(0.280 0.044 324.0);
+    --border: oklch(0.715 0.083 317.0);
+    --border-strong: oklch(0.720 0.195 305.0);
+    --input: oklch(1.000 0.083 305.0);
+    --sidebar: oklch(1.000 0.050 302.0);
+    --sidebar-accent: oklch(1.000 0.044 23.0);
+    --sidebar-border: oklch(0.810 0.083 302.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 305.0);
+    --secondary-foreground: oklch(0.990 0.005 322.0);
+    --text-strong: oklch(0.190 0.087 219.0);
+    --text-faint: oklch(0.640 0.085 219.0);
+    --accent-foreground: oklch(0.125 0.030 219.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 219.0);
+    --popover-foreground: oklch(0.125 0.030 219.0);
+    --sidebar-foreground: oklch(0.125 0.030 219.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 219.0);
+    --text-subtle: oklch(0.280 0.044 324.0);
+    --placeholder: oklch(0.280 0.044 324.0);
+    --bg-disabled: oklch(1.000 0.047 336.0);
+    --点缀: oklch(0.680 0.160 305.0);
+    --点缀暗: oklch(0.540 0.140 305.0);
+    --点缀二: oklch(0.780 0.120 348.0);
+    --点缀二暗: oklch(0.620 0.140 348.0);
+  }
+  html[data-套="紫罗兰"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 310.0);
+    --foreground: oklch(1.000 0.014 0.0);
+    --surface: oklch(0.460 0.030 310.0);
+    --card: oklch(0.460 0.030 310.0);
+    --popover: oklch(0.460 0.030 310.0);
+    --surface-2: oklch(0.500 0.033 310.0);
+    --primary: oklch(0.820 0.066 289.0);
+    --ring: oklch(0.820 0.066 289.0);
+    --sidebar-primary: oklch(0.820 0.066 289.0);
+    --sidebar-ring: oklch(0.820 0.066 289.0);
+    --accent: oklch(0.780 0.110 10.0);
+    --secondary: oklch(0.540 0.109 310.0);
+    --muted: oklch(0.570 0.030 310.0);
+    --muted-foreground: oklch(0.945 0.011 310.0);
+    --border: oklch(0.570 0.028 303.0);
+    --border-strong: oklch(0.705 0.083 289.0);
+    --input: oklch(0.540 0.044 324.0);
+    --sidebar: oklch(0.430 0.056 310.0);
+    --sidebar-accent: oklch(0.490 0.061 310.0);
+    --sidebar-border: oklch(0.570 0.028 310.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 289.0);
+    --secondary-foreground: oklch(0.980 0.020 310.0);
+    --text-strong: oklch(0.980 0.010 0.0);
+    --text-faint: oklch(0.600 0.020 0.0);
+    --accent-foreground: oklch(1.000 0.014 0.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 0.0);
+    --popover-foreground: oklch(1.000 0.014 0.0);
+    --sidebar-foreground: oklch(1.000 0.014 0.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 0.0);
+    --text-subtle: oklch(0.945 0.011 310.0);
+    --placeholder: oklch(0.945 0.011 310.0);
+    --bg-disabled: oklch(0.435 0.027 310.0);
+    --点缀: oklch(0.680 0.160 289.0);
+    --点缀暗: oklch(0.540 0.140 289.0);
+    --点缀二: oklch(0.780 0.120 10.0);
+    --点缀二暗: oklch(0.620 0.140 10.0);
+  }
+  html[data-套="赛博"] {
+    --background: oklch(1.000 0.047 296.0);
+    --foreground: oklch(0.125 0.030 179.0);
+    --surface: oklch(1.000 0.055 316.0);
+    --card: oklch(1.000 0.055 316.0);
+    --popover: oklch(1.000 0.055 316.0);
+    --surface-2: oklch(1.000 0.061 328.0);
+    --primary: oklch(0.560 0.121 285.0);
+    --ring: oklch(0.560 0.121 285.0);
+    --sidebar-primary: oklch(0.560 0.121 285.0);
+    --sidebar-ring: oklch(0.560 0.121 285.0);
+    --accent: oklch(0.850 0.160 175.0);
+    --secondary: oklch(0.830 0.063 282.0);
+    --muted: oklch(0.955 0.055 316.0);
+    --muted-foreground: oklch(0.280 0.044 284.0);
+    --border: oklch(0.715 0.083 277.0);
+    --border-strong: oklch(0.720 0.195 285.0);
+    --input: oklch(1.000 0.083 285.0);
+    --sidebar: oklch(1.000 0.050 262.0);
+    --sidebar-accent: oklch(1.000 0.044 343.0);
+    --sidebar-border: oklch(0.810 0.083 262.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 285.0);
+    --secondary-foreground: oklch(0.990 0.005 282.0);
+    --text-strong: oklch(0.190 0.087 179.0);
+    --text-faint: oklch(0.640 0.085 179.0);
+    --accent-foreground: oklch(0.125 0.030 179.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 179.0);
+    --popover-foreground: oklch(0.125 0.030 179.0);
+    --sidebar-foreground: oklch(0.125 0.030 179.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 179.0);
+    --text-subtle: oklch(0.280 0.044 284.0);
+    --placeholder: oklch(0.280 0.044 284.0);
+    --bg-disabled: oklch(1.000 0.047 296.0);
+    --点缀: oklch(0.680 0.160 285.0);
+    --点缀暗: oklch(0.540 0.140 285.0);
+    --点缀二: oklch(0.780 0.120 175.0);
+    --点缀二暗: oklch(0.620 0.140 175.0);
+  }
+  html[data-套="赛博"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 270.0);
+    --foreground: oklch(1.000 0.014 320.0);
+    --surface: oklch(0.460 0.030 270.0);
+    --card: oklch(0.460 0.030 270.0);
+    --popover: oklch(0.460 0.030 270.0);
+    --surface-2: oklch(0.500 0.033 270.0);
+    --primary: oklch(0.820 0.066 269.0);
+    --ring: oklch(0.820 0.066 269.0);
+    --sidebar-primary: oklch(0.820 0.066 269.0);
+    --sidebar-ring: oklch(0.820 0.066 269.0);
+    --accent: oklch(0.780 0.110 197.0);
+    --secondary: oklch(0.540 0.109 270.0);
+    --muted: oklch(0.570 0.030 270.0);
+    --muted-foreground: oklch(0.945 0.011 270.0);
+    --border: oklch(0.570 0.028 263.0);
+    --border-strong: oklch(0.705 0.083 269.0);
+    --input: oklch(0.540 0.044 284.0);
+    --sidebar: oklch(0.430 0.056 270.0);
+    --sidebar-accent: oklch(0.490 0.061 270.0);
+    --sidebar-border: oklch(0.570 0.028 270.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 269.0);
+    --secondary-foreground: oklch(0.980 0.020 270.0);
+    --text-strong: oklch(0.980 0.010 320.0);
+    --text-faint: oklch(0.600 0.020 320.0);
+    --accent-foreground: oklch(1.000 0.014 320.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 320.0);
+    --popover-foreground: oklch(1.000 0.014 320.0);
+    --sidebar-foreground: oklch(1.000 0.014 320.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 320.0);
+    --text-subtle: oklch(0.945 0.011 270.0);
+    --placeholder: oklch(0.945 0.011 270.0);
+    --bg-disabled: oklch(0.435 0.027 270.0);
+    --点缀: oklch(0.680 0.160 269.0);
+    --点缀暗: oklch(0.540 0.140 269.0);
+    --点缀二: oklch(0.780 0.120 197.0);
+    --点缀二暗: oklch(0.620 0.140 197.0);
+  }
+  html[data-套="马卡龙"] {
+    --background: oklch(1.000 0.047 11.0);
+    --foreground: oklch(0.125 0.030 254.0);
+    --surface: oklch(1.000 0.055 31.0);
+    --card: oklch(1.000 0.055 31.0);
+    --popover: oklch(1.000 0.055 31.0);
+    --surface-2: oklch(1.000 0.061 43.0);
+    --primary: oklch(0.560 0.121 348.0);
+    --ring: oklch(0.560 0.121 348.0);
+    --sidebar-primary: oklch(0.560 0.121 348.0);
+    --sidebar-ring: oklch(0.560 0.121 348.0);
+    --accent: oklch(0.850 0.160 320.0);
+    --secondary: oklch(0.830 0.063 357.0);
+    --muted: oklch(0.955 0.055 31.0);
+    --muted-foreground: oklch(0.280 0.044 359.0);
+    --border: oklch(0.715 0.083 352.0);
+    --border-strong: oklch(0.720 0.195 348.0);
+    --input: oklch(1.000 0.083 348.0);
+    --sidebar: oklch(1.000 0.050 337.0);
+    --sidebar-accent: oklch(1.000 0.044 58.0);
+    --sidebar-border: oklch(0.810 0.083 337.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 348.0);
+    --secondary-foreground: oklch(0.990 0.005 357.0);
+    --text-strong: oklch(0.190 0.087 254.0);
+    --text-faint: oklch(0.640 0.085 254.0);
+    --accent-foreground: oklch(0.125 0.030 254.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 254.0);
+    --popover-foreground: oklch(0.125 0.030 254.0);
+    --sidebar-foreground: oklch(0.125 0.030 254.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 254.0);
+    --text-subtle: oklch(0.280 0.044 359.0);
+    --placeholder: oklch(0.280 0.044 359.0);
+    --bg-disabled: oklch(1.000 0.047 11.0);
+    --点缀: oklch(0.680 0.160 348.0);
+    --点缀暗: oklch(0.540 0.140 348.0);
+    --点缀二: oklch(0.780 0.120 320.0);
+    --点缀二暗: oklch(0.620 0.140 320.0);
+  }
+  html[data-套="马卡龙"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 345.0);
+    --foreground: oklch(1.000 0.014 35.0);
+    --surface: oklch(0.460 0.030 345.0);
+    --card: oklch(0.460 0.030 345.0);
+    --popover: oklch(0.460 0.030 345.0);
+    --surface-2: oklch(0.500 0.033 345.0);
+    --primary: oklch(0.820 0.066 332.0);
+    --ring: oklch(0.820 0.066 332.0);
+    --sidebar-primary: oklch(0.820 0.066 332.0);
+    --sidebar-ring: oklch(0.820 0.066 332.0);
+    --accent: oklch(0.780 0.110 342.0);
+    --secondary: oklch(0.540 0.109 345.0);
+    --muted: oklch(0.570 0.030 345.0);
+    --muted-foreground: oklch(0.945 0.011 345.0);
+    --border: oklch(0.570 0.028 338.0);
+    --border-strong: oklch(0.705 0.083 332.0);
+    --input: oklch(0.540 0.044 359.0);
+    --sidebar: oklch(0.430 0.056 345.0);
+    --sidebar-accent: oklch(0.490 0.061 345.0);
+    --sidebar-border: oklch(0.570 0.028 345.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 332.0);
+    --secondary-foreground: oklch(0.980 0.020 345.0);
+    --text-strong: oklch(0.980 0.010 35.0);
+    --text-faint: oklch(0.600 0.020 35.0);
+    --accent-foreground: oklch(1.000 0.014 35.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 35.0);
+    --popover-foreground: oklch(1.000 0.014 35.0);
+    --sidebar-foreground: oklch(1.000 0.014 35.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 35.0);
+    --text-subtle: oklch(0.945 0.011 345.0);
+    --placeholder: oklch(0.945 0.011 345.0);
+    --bg-disabled: oklch(0.435 0.027 345.0);
+    --点缀: oklch(0.680 0.160 332.0);
+    --点缀暗: oklch(0.540 0.140 332.0);
+    --点缀二: oklch(0.780 0.120 342.0);
+    --点缀二暗: oklch(0.620 0.140 342.0);
+  }
+  html[data-套="鼠尾草"] {
+    --background: oklch(1.000 0.047 174.0);
+    --foreground: oklch(0.125 0.030 57.0);
+    --surface: oklch(1.000 0.055 194.0);
+    --card: oklch(1.000 0.055 194.0);
+    --popover: oklch(1.000 0.055 194.0);
+    --surface-2: oklch(1.000 0.061 206.0);
+    --primary: oklch(0.560 0.121 152.0);
+    --ring: oklch(0.560 0.121 152.0);
+    --sidebar-primary: oklch(0.560 0.121 152.0);
+    --sidebar-ring: oklch(0.560 0.121 152.0);
+    --accent: oklch(0.850 0.160 125.0);
+    --secondary: oklch(0.830 0.063 160.0);
+    --muted: oklch(0.955 0.055 194.0);
+    --muted-foreground: oklch(0.280 0.044 162.0);
+    --border: oklch(0.715 0.083 155.0);
+    --border-strong: oklch(0.720 0.195 152.0);
+    --input: oklch(1.000 0.083 152.0);
+    --sidebar: oklch(1.000 0.050 140.0);
+    --sidebar-accent: oklch(1.000 0.044 221.0);
+    --sidebar-border: oklch(0.810 0.083 140.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 152.0);
+    --secondary-foreground: oklch(0.990 0.005 160.0);
+    --text-strong: oklch(0.190 0.087 57.0);
+    --text-faint: oklch(0.640 0.085 57.0);
+    --accent-foreground: oklch(0.125 0.030 57.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 57.0);
+    --popover-foreground: oklch(0.125 0.030 57.0);
+    --sidebar-foreground: oklch(0.125 0.030 57.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 57.0);
+    --text-subtle: oklch(0.280 0.044 162.0);
+    --placeholder: oklch(0.280 0.044 162.0);
+    --bg-disabled: oklch(1.000 0.047 174.0);
+    --点缀: oklch(0.680 0.160 152.0);
+    --点缀暗: oklch(0.540 0.140 152.0);
+    --点缀二: oklch(0.780 0.120 125.0);
+    --点缀二暗: oklch(0.620 0.140 125.0);
+  }
+  html[data-套="鼠尾草"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 148.0);
+    --foreground: oklch(1.000 0.014 198.0);
+    --surface: oklch(0.460 0.030 148.0);
+    --card: oklch(0.460 0.030 148.0);
+    --popover: oklch(0.460 0.030 148.0);
+    --surface-2: oklch(0.500 0.033 148.0);
+    --primary: oklch(0.820 0.066 136.0);
+    --ring: oklch(0.820 0.066 136.0);
+    --sidebar-primary: oklch(0.820 0.066 136.0);
+    --sidebar-ring: oklch(0.820 0.066 136.0);
+    --accent: oklch(0.780 0.110 147.0);
+    --secondary: oklch(0.540 0.109 148.0);
+    --muted: oklch(0.570 0.030 148.0);
+    --muted-foreground: oklch(0.945 0.011 148.0);
+    --border: oklch(0.570 0.028 141.0);
+    --border-strong: oklch(0.705 0.083 136.0);
+    --input: oklch(0.540 0.044 162.0);
+    --sidebar: oklch(0.430 0.056 148.0);
+    --sidebar-accent: oklch(0.490 0.061 148.0);
+    --sidebar-border: oklch(0.570 0.028 148.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 136.0);
+    --secondary-foreground: oklch(0.980 0.020 148.0);
+    --text-strong: oklch(0.980 0.010 198.0);
+    --text-faint: oklch(0.600 0.020 198.0);
+    --accent-foreground: oklch(1.000 0.014 198.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 198.0);
+    --popover-foreground: oklch(1.000 0.014 198.0);
+    --sidebar-foreground: oklch(1.000 0.014 198.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 198.0);
+    --text-subtle: oklch(0.945 0.011 148.0);
+    --placeholder: oklch(0.945 0.011 148.0);
+    --bg-disabled: oklch(0.435 0.027 148.0);
+    --点缀: oklch(0.680 0.160 136.0);
+    --点缀暗: oklch(0.540 0.140 136.0);
+    --点缀二: oklch(0.780 0.120 147.0);
+    --点缀二暗: oklch(0.620 0.140 147.0);
+  }
+  html[data-套="Kali"] {
+    --background: oklch(1.000 0.047 246.0);
+    --foreground: oklch(0.125 0.030 129.0);
+    --surface: oklch(1.000 0.055 266.0);
+    --card: oklch(1.000 0.055 266.0);
+    --popover: oklch(1.000 0.055 266.0);
+    --surface-2: oklch(1.000 0.061 278.0);
+    --primary: oklch(0.560 0.121 210.0);
+    --ring: oklch(0.560 0.121 210.0);
+    --sidebar-primary: oklch(0.560 0.121 210.0);
+    --sidebar-ring: oklch(0.560 0.121 210.0);
+    --accent: oklch(0.850 0.160 15.0);
+    --secondary: oklch(0.830 0.063 232.0);
+    --muted: oklch(0.955 0.055 266.0);
+    --muted-foreground: oklch(0.280 0.044 234.0);
+    --border: oklch(0.715 0.083 227.0);
+    --border-strong: oklch(0.720 0.195 210.0);
+    --input: oklch(1.000 0.083 210.0);
+    --sidebar: oklch(1.000 0.050 212.0);
+    --sidebar-accent: oklch(1.000 0.044 293.0);
+    --sidebar-border: oklch(0.810 0.083 212.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 210.0);
+    --secondary-foreground: oklch(0.990 0.005 232.0);
+    --text-strong: oklch(0.190 0.087 129.0);
+    --text-faint: oklch(0.640 0.085 129.0);
+    --accent-foreground: oklch(0.125 0.030 129.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 129.0);
+    --popover-foreground: oklch(0.125 0.030 129.0);
+    --sidebar-foreground: oklch(0.125 0.030 129.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 129.0);
+    --text-subtle: oklch(0.280 0.044 234.0);
+    --placeholder: oklch(0.280 0.044 234.0);
+    --bg-disabled: oklch(1.000 0.047 246.0);
+    --点缀: oklch(0.680 0.160 210.0);
+    --点缀暗: oklch(0.540 0.140 210.0);
+    --点缀二: oklch(0.780 0.120 15.0);
+    --点缀二暗: oklch(0.620 0.140 15.0);
+  }
+  html[data-套="Kali"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 220.0);
+    --foreground: oklch(1.000 0.014 270.0);
+    --surface: oklch(0.460 0.030 220.0);
+    --card: oklch(0.460 0.030 220.0);
+    --popover: oklch(0.460 0.030 220.0);
+    --surface-2: oklch(0.500 0.033 220.0);
+    --primary: oklch(0.820 0.066 194.0);
+    --ring: oklch(0.820 0.066 194.0);
+    --sidebar-primary: oklch(0.820 0.066 194.0);
+    --sidebar-ring: oklch(0.820 0.066 194.0);
+    --accent: oklch(0.780 0.110 37.0);
+    --secondary: oklch(0.540 0.109 220.0);
+    --muted: oklch(0.570 0.030 220.0);
+    --muted-foreground: oklch(0.945 0.011 220.0);
+    --border: oklch(0.570 0.028 213.0);
+    --border-strong: oklch(0.705 0.083 194.0);
+    --input: oklch(0.540 0.044 234.0);
+    --sidebar: oklch(0.430 0.056 220.0);
+    --sidebar-accent: oklch(0.490 0.061 220.0);
+    --sidebar-border: oklch(0.570 0.028 220.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 194.0);
+    --secondary-foreground: oklch(0.980 0.020 220.0);
+    --text-strong: oklch(0.980 0.010 270.0);
+    --text-faint: oklch(0.600 0.020 270.0);
+    --accent-foreground: oklch(1.000 0.014 270.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 270.0);
+    --popover-foreground: oklch(1.000 0.014 270.0);
+    --sidebar-foreground: oklch(1.000 0.014 270.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 270.0);
+    --text-subtle: oklch(0.945 0.011 220.0);
+    --placeholder: oklch(0.945 0.011 220.0);
+    --bg-disabled: oklch(0.435 0.027 220.0);
+    --点缀: oklch(0.680 0.160 194.0);
+    --点缀暗: oklch(0.540 0.140 194.0);
+    --点缀二: oklch(0.780 0.120 37.0);
+    --点缀二暗: oklch(0.620 0.140 37.0);
+  }
+  html[data-套="香芋"] {
+    --background: oklch(1.000 0.047 334.0);
+    --foreground: oklch(0.125 0.030 217.0);
+    --surface: oklch(1.000 0.055 354.0);
+    --card: oklch(1.000 0.055 354.0);
+    --popover: oklch(1.000 0.055 354.0);
+    --surface-2: oklch(1.000 0.061 6.0);
+    --primary: oklch(0.560 0.121 312.0);
+    --ring: oklch(0.560 0.121 312.0);
+    --sidebar-primary: oklch(0.560 0.121 312.0);
+    --sidebar-ring: oklch(0.560 0.121 312.0);
+    --accent: oklch(0.850 0.160 330.0);
+    --secondary: oklch(0.830 0.063 320.0);
+    --muted: oklch(0.955 0.055 354.0);
+    --muted-foreground: oklch(0.280 0.044 322.0);
+    --border: oklch(0.715 0.083 315.0);
+    --border-strong: oklch(0.720 0.195 312.0);
+    --input: oklch(1.000 0.083 312.0);
+    --sidebar: oklch(1.000 0.050 300.0);
+    --sidebar-accent: oklch(1.000 0.044 21.0);
+    --sidebar-border: oklch(0.810 0.083 300.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 312.0);
+    --secondary-foreground: oklch(0.990 0.005 320.0);
+    --text-strong: oklch(0.190 0.087 217.0);
+    --text-faint: oklch(0.640 0.085 217.0);
+    --accent-foreground: oklch(0.125 0.030 217.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 217.0);
+    --popover-foreground: oklch(0.125 0.030 217.0);
+    --sidebar-foreground: oklch(0.125 0.030 217.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 217.0);
+    --text-subtle: oklch(0.280 0.044 322.0);
+    --placeholder: oklch(0.280 0.044 322.0);
+    --bg-disabled: oklch(1.000 0.047 334.0);
+    --点缀: oklch(0.680 0.160 312.0);
+    --点缀暗: oklch(0.540 0.140 312.0);
+    --点缀二: oklch(0.780 0.120 330.0);
+    --点缀二暗: oklch(0.620 0.140 330.0);
+  }
+  html[data-套="香芋"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 308.0);
+    --foreground: oklch(1.000 0.014 358.0);
+    --surface: oklch(0.460 0.030 308.0);
+    --card: oklch(0.460 0.030 308.0);
+    --popover: oklch(0.460 0.030 308.0);
+    --surface-2: oklch(0.500 0.033 308.0);
+    --primary: oklch(0.820 0.066 296.0);
+    --ring: oklch(0.820 0.066 296.0);
+    --sidebar-primary: oklch(0.820 0.066 296.0);
+    --sidebar-ring: oklch(0.820 0.066 296.0);
+    --accent: oklch(0.780 0.110 352.0);
+    --secondary: oklch(0.540 0.109 308.0);
+    --muted: oklch(0.570 0.030 308.0);
+    --muted-foreground: oklch(0.945 0.011 308.0);
+    --border: oklch(0.570 0.028 301.0);
+    --border-strong: oklch(0.705 0.083 296.0);
+    --input: oklch(0.540 0.044 322.0);
+    --sidebar: oklch(0.430 0.056 308.0);
+    --sidebar-accent: oklch(0.490 0.061 308.0);
+    --sidebar-border: oklch(0.570 0.028 308.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 296.0);
+    --secondary-foreground: oklch(0.980 0.020 308.0);
+    --text-strong: oklch(0.980 0.010 358.0);
+    --text-faint: oklch(0.600 0.020 358.0);
+    --accent-foreground: oklch(1.000 0.014 358.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 358.0);
+    --popover-foreground: oklch(1.000 0.014 358.0);
+    --sidebar-foreground: oklch(1.000 0.014 358.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 358.0);
+    --text-subtle: oklch(0.945 0.011 308.0);
+    --placeholder: oklch(0.945 0.011 308.0);
+    --bg-disabled: oklch(0.435 0.027 308.0);
+    --点缀: oklch(0.680 0.160 296.0);
+    --点缀暗: oklch(0.540 0.140 296.0);
+    --点缀二: oklch(0.780 0.120 352.0);
+    --点缀二暗: oklch(0.620 0.140 352.0);
+  }
+  html[data-套="Arch"] {
+    --background: oklch(1.000 0.047 236.0);
+    --foreground: oklch(0.125 0.030 119.0);
+    --surface: oklch(1.000 0.055 256.0);
+    --card: oklch(1.000 0.055 256.0);
+    --popover: oklch(1.000 0.055 256.0);
+    --surface-2: oklch(1.000 0.061 268.0);
+    --primary: oklch(0.560 0.121 200.0);
+    --ring: oklch(0.560 0.121 200.0);
+    --sidebar-primary: oklch(0.560 0.121 200.0);
+    --sidebar-ring: oklch(0.560 0.121 200.0);
+    --accent: oklch(0.850 0.160 220.0);
+    --secondary: oklch(0.830 0.063 222.0);
+    --muted: oklch(0.955 0.055 256.0);
+    --muted-foreground: oklch(0.280 0.044 224.0);
+    --border: oklch(0.715 0.083 217.0);
+    --border-strong: oklch(0.720 0.195 200.0);
+    --input: oklch(1.000 0.083 200.0);
+    --sidebar: oklch(1.000 0.050 202.0);
+    --sidebar-accent: oklch(1.000 0.044 283.0);
+    --sidebar-border: oklch(0.810 0.083 202.0);
+    --destructive: oklch(0.725 0.180 18.0);
+    --success: oklch(0.390 0.077 258.0);
+    --warning: oklch(0.745 0.400 86.0);
+    --primary-foreground: oklch(0.990 0.005 200.0);
+    --secondary-foreground: oklch(0.990 0.005 222.0);
+    --text-strong: oklch(0.190 0.087 119.0);
+    --text-faint: oklch(0.640 0.085 119.0);
+    --accent-foreground: oklch(0.125 0.030 119.0);
+    --destructive-foreground: oklch(0.990 0.005 18.0);
+    --card-foreground: oklch(0.125 0.030 119.0);
+    --popover-foreground: oklch(0.125 0.030 119.0);
+    --sidebar-foreground: oklch(0.125 0.030 119.0);
+    --sidebar-accent-foreground: oklch(0.125 0.030 119.0);
+    --text-subtle: oklch(0.280 0.044 224.0);
+    --placeholder: oklch(0.280 0.044 224.0);
+    --bg-disabled: oklch(1.000 0.047 236.0);
+    --点缀: oklch(0.680 0.160 200.0);
+    --点缀暗: oklch(0.540 0.140 200.0);
+    --点缀二: oklch(0.780 0.120 220.0);
+    --点缀二暗: oklch(0.620 0.140 220.0);
+  }
+  html[data-套="Arch"][data-主题="深色"] {
+    --background: oklch(0.435 0.027 210.0);
+    --foreground: oklch(1.000 0.014 260.0);
+    --surface: oklch(0.460 0.030 210.0);
+    --card: oklch(0.460 0.030 210.0);
+    --popover: oklch(0.460 0.030 210.0);
+    --surface-2: oklch(0.500 0.033 210.0);
+    --primary: oklch(0.820 0.066 184.0);
+    --ring: oklch(0.820 0.066 184.0);
+    --sidebar-primary: oklch(0.820 0.066 184.0);
+    --sidebar-ring: oklch(0.820 0.066 184.0);
+    --accent: oklch(0.780 0.110 242.0);
+    --secondary: oklch(0.540 0.109 210.0);
+    --muted: oklch(0.570 0.030 210.0);
+    --muted-foreground: oklch(0.945 0.011 210.0);
+    --border: oklch(0.570 0.028 203.0);
+    --border-strong: oklch(0.705 0.083 184.0);
+    --input: oklch(0.540 0.044 224.0);
+    --sidebar: oklch(0.430 0.056 210.0);
+    --sidebar-accent: oklch(0.490 0.061 210.0);
+    --sidebar-border: oklch(0.570 0.028 210.0);
+    --destructive: oklch(0.860 0.180 20.0);
+    --success: oklch(0.920 0.126 165.0);
+    --warning: oklch(0.980 0.126 62.0);
+    --primary-foreground: oklch(0.180 0.050 184.0);
+    --secondary-foreground: oklch(0.980 0.020 210.0);
+    --text-strong: oklch(0.980 0.010 260.0);
+    --text-faint: oklch(0.600 0.020 260.0);
+    --accent-foreground: oklch(1.000 0.014 260.0);
+    --destructive-foreground: oklch(0.990 0.005 20.0);
+    --card-foreground: oklch(1.000 0.014 260.0);
+    --popover-foreground: oklch(1.000 0.014 260.0);
+    --sidebar-foreground: oklch(1.000 0.014 260.0);
+    --sidebar-accent-foreground: oklch(1.000 0.014 260.0);
+    --text-subtle: oklch(0.945 0.011 210.0);
+    --placeholder: oklch(0.945 0.011 210.0);
+    --bg-disabled: oklch(0.435 0.027 210.0);
+    --点缀: oklch(0.680 0.160 184.0);
+    --点缀暗: oklch(0.540 0.140 184.0);
+    --点缀二: oklch(0.780 0.120 242.0);
+    --点缀二暗: oklch(0.620 0.140 242.0);
+  }
+  html[data-字号="小"] { --字号: 14px; }
+  html[data-字号="适中"] { --字号: 16px; }
+  html[data-字号="大"] { --字号: 20px; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: sans-serif;
+    font-size: var(--字号);
+    background: var(--底);
+    color: var(--字);
+  }
+  #开柜 {
+    box-sizing: border-box;
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem;
+  }
+  #开柜 label { display: flex; margin: 0.7rem 0; }
+  #开柜 input { width: 100%; box-sizing: border-box; }
+  body[data-已开="1"] #开柜 { display: none; }
+  body:not([data-已开="1"]) .壳 { display: none; }
+  body[data-要恢复="1"] #开柜 { display: block; }
+  body[data-要恢复="1"] .壳 { display: none; }
+  .壳 { display: flex; height: 100%; }
+  nav {
+    width: 288px;
+    flex: none;
+    box-sizing: border-box;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background: var(--栏);
+    border-right: 1px solid var(--线);
+  }
+  .牌 {
+    height: 3.5rem;
+    margin: 0;
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 1px solid var(--线);
+  }
+  .标 {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--主);
+    border-radius: 0.55rem;
+    color: var(--主);
+    font-weight: 700;
+  }
+  .牌 strong { display: block; font-size: 0.92rem; letter-spacing: 0.14em; }
+  .牌 small { display: block; color: var(--淡); font-size: 0.68rem; }
+  nav button {
+    font: inherit;
+    text-align: left;
+    margin: 0 0.7rem;
+    padding: 0.62rem 0.75rem;
+    border: 0;
+    border-radius: 0.55rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  nav button:first-of-type { margin-top: 0.55rem; }
+  nav button[aria-current="page"] { background: var(--选); font-weight: 650; }
+  nav button[aria-current="page"]::after {
+    content: "";
+    float: right;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-top: 0.35rem;
+    border-radius: 50%;
+    background: var(--主);
+  }
+  .内容 {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    flex: none;
+    min-height: 3.5rem;
+    height: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 1.5rem;
+    border-bottom: 1px solid var(--线);
+    background: var(--底);
+  }
+  main {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem 1.25rem 1.5rem;
+  }
+  #工作台区, #联系人区, #翻译区, #对话区, #人设区, #设置区 {
+    max-width: 52rem;
+    box-sizing: border-box;
+    padding: 1rem 1.1rem 1.15rem;
+    border: 1px solid var(--线);
+    border-radius: 0.8rem;
+    background: var(--框);
+  }
+  button {
+    font: inherit;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--线);
+    border-radius: 0.5rem;
+    background: var(--框);
+    color: inherit;
+    cursor: pointer;
+  }
+  button.主 {
+    background: var(--主);
+    color: var(--主字);
+    border-color: transparent;
+    font-weight: 650;
+  }
+  nav button { border: 0; background: transparent; padding: 0.62rem 0.75rem; }
+  input, textarea, select {
+    font: inherit;
+    color: inherit;
+    background: var(--底);
+    border: 1px solid var(--线);
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.6rem;
+  }
+  .格 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  .块 {
+    padding: 0.85rem 0.9rem;
+    border: 1px solid var(--线);
+    border-radius: 0.7rem;
+    background: var(--底);
+  }
+  .块 h2 { margin-top: 0; }
+  h1 { font-size: 1.05rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 0.1rem 0 0; color: var(--淡); font-size: 0.82rem; }
+  h2 { font-size: 1em; font-weight: 600; margin: 1.2rem 0 0.4rem; }
+  p, li { line-height: 1.5; }
+  fieldset {
+    margin: 0.8rem 0 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--线);
+    border-radius: 0.4rem;
+    background: var(--框);
+  }
+  legend { padding: 0 0.3rem; }
+  label { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 1rem; }
+  #工作台区 label, #翻译区 label, #对话区 label, #人设区 label { display: flex; margin: 0.45rem 0; }
+  #工作台区 input[type="text"], #工作台区 input[type="password"], #翻译区 input[type="text"], #翻译区 input[type="password"], #对话区 input[type="text"], #对话区 input[type="password"], #对话区 select, #人设区 input[type="text"], #人设区 input[type="password"], #原文, #译文, #一句, #人设说明 {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #对话状态, #人设状态 { font-weight: 600; }
+  #对话消息, #页面消息 { white-space: pre-wrap; }
+  #原文 { min-height: 7rem; }
+  #译文 { white-space: pre-wrap; min-height: 4rem; margin: 0.4rem 0; }
+  #翻译状态 { font-weight: 600; }
+  .双栏 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .语言行 { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem; margin: 0.6rem 0; }
+  .语言行 label { flex: 1; min-width: 8rem; }
+  .栏头 { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem; }
+  .快捷表 { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+  .快捷表 li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--线); padding: 0.35rem 0; }
+  kbd { border: 1px solid var(--线); border-radius: 0.35rem; padding: 0.05rem 0.35rem; background: var(--底); }
+  .调色钮 {
+    position: fixed;
+    top: 0.65rem;
+    right: 1rem;
+    z-index: 5;
+  }
+  #调色台 {
+    position: fixed;
+    top: 3.2rem;
+    right: 1rem;
+    z-index: 6;
+    width: 18rem;
+    padding: 0.8rem;
+    border: 1px solid var(--线);
+    border-radius: 0.7rem;
+    background: var(--框);
+  }
+  #套列表 { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  #套列表 button { padding: 0.25rem 0.5rem; }
+  #套列表 button[aria-pressed="true"] { background: var(--主); color: var(--主字); border-color: transparent; }
+  .尊享 { margin: 0.8rem 0.7rem 0; padding: 0.55rem 0.65rem; border-radius: 0.7rem; background: color-mix(in srgb, var(--主) 12%, transparent); color: var(--淡); font-size: 0.78rem; }
+  .尊享 strong { display: block; color: var(--主); font-size: 0.72rem; letter-spacing: 0.08em; }
+  #色板 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .色块 { display: flex; align-items: center; gap: 0.5rem; }
+  .色块 i { width: 2.2rem; height: 2.2rem; border-radius: 0.45rem; border: 1px solid var(--线); display: block; }
+</style>
+</head>
+<body>
+<div id="开柜">
+  <h1>打开</h1>
+  <p id="开柜状态">这次打开填一次口令。关掉窗口后再打开，要再填一次。口令只留在这次窗口里，不写入文件。</p>
+  <label>口令 <input id="开柜口令" type="password" autocomplete="off"></label>
+  <label id="开柜恢复行" hidden>恢复码 <input id="开柜恢复" type="password" autocomplete="off"></label>
+  <p><button type="button" id="打开柜子">打开</button></p>
+</div>
+<div class="壳">
+  <nav aria-label="页面">
+    <div class="牌"><span class="标">舒</span><span><strong>SHUO GPT</strong><small>安全多语言跨境翻译台</small></span></div>
+    <button type="button" data-页="工作台" data-名="首页" aria-current="page">首页</button>
+    <button type="button" data-页="翻译" data-名="翻译">翻译</button>
+    <button type="button" data-页="工作台" data-名="真实桥接">真实桥接</button>
+    <button type="button" data-页="对话" data-名="模拟对话">模拟对话</button>
+    <button type="button" data-页="人设" data-名="人设管理">人设管理</button>
+    <button type="button" data-页="工作台" data-名="软件接入">软件接入</button>
+    <button type="button" data-页="翻译" data-名="历史记录">历史记录</button>
+    <button type="button" data-页="设置" data-名="设置">设置</button>
+    <button type="button" data-页="令牌" data-名="设计令牌">设计令牌</button>
+    <div class="尊享">
+      <strong>尊享会员</strong>
+      <button type="button" data-停="1" data-名="AI 实验室">AI 实验室</button>
+      <button type="button" data-停="1" data-名="语音克隆">语音克隆</button>
+      <button type="button" data-停="1" data-名="影像换脸">影像换脸</button>
+      <button type="button" data-停="1" data-名="账号运营">账号运营</button>
+      <button type="button" data-页="联系人" data-名="号码底库">号码底库</button>
+      <button type="button" data-停="1" data-名="会员与额度">会员与额度</button>
+    </div>
+  </nav>
+  <button type="button" class="调色钮" id="打开调色">调色</button>
+  <aside id="调色台" hidden>
+    <h2>主题调色台</h2>
+    <p id="套列表">
+      <button type="button" data-套="冰川" aria-pressed="true">冰川</button>
+      <button type="button" data-套="蒂芙尼">蒂芙尼</button>
+      <button type="button" data-套="海洋">海洋</button>
+      <button type="button" data-套="青瓷">青瓷</button>
+      <button type="button" data-套="紫罗兰">紫罗兰</button>
+      <button type="button" data-套="赛博">赛博</button>
+      <button type="button" data-套="马卡龙">马卡龙</button>
+      <button type="button" data-套="鼠尾草">鼠尾草</button>
+      <button type="button" data-套="Kali">Kali</button>
+      <button type="button" data-套="香芋">香芋</button>
+      <button type="button" data-套="Arch">Arch</button>
+    </p>
+    <p>先选整套。下面五个色只改背景、文字、侧栏、主色、选中，不改整套里的其他颜色。</p>
+    <label>背景 <input id="色底" type="color" value="#f4f9fc"></label>
+    <label>文字 <input id="色字" type="color" value="#1c2420"></label>
+    <label>侧栏 <input id="色栏" type="color" value="#f3fbfb"></label>
+    <label>主色 <input id="色主" type="color" value="#3a6fa8"></label>
+    <label>选中 <input id="色选" type="color" value="#e7e4fb"></label>
+    <p>
+      <button type="button" id="保存调色">保存</button>
+      <button type="button" id="恢复调色">恢复冰川</button>
+    </p>
+  </aside>
+  <div class="内容">
+  <header>
+    <h1 id="标题">工作台</h1>
+    <p id="说明">点一次之后，译文写在右边原句下面。新句子会自己出现。快捷回复只放进输入框，发送要你自己点。</p>
+  </header>
+  <main>
+    <div id="工作台区">
+      <p id="登录状态">在这个窗口里打开 WhatsApp 自己的页面。扫码留在这台电脑，下次不用再扫。聊天不抄进柜子。</p>
+      <div class="格">
+        <section class="块">
+          <h2>打开官方页</h2>
+          <label>我看的语言 <input id="页语言" type="text" value="中文" autocomplete="off"></label>
+          <p>
+            <button type="button" class="主" id="打开登录">打开 WhatsApp</button>
+            <button type="button" class="主" id="打开电报">打开电报</button>
+            <button type="button" id="翻译页面">翻译右边的字</button>
+          </p>
+        </section>
+        <section class="块">
+          <h2>会话收件箱</h2>
+          <p><button type="button" id="最近对话">最近对话</button></p>
+          <ul id="最近列表"></ul>
+        </section>
+      </div>
+      <ul id="页面消息"></ul>
+    </div>
+    <div id="联系人区" hidden>
+      <h2>批量导入号码</h2>
+      <p>
+        <button type="button" id="导入">导入</button>
+        <button type="button" id="导出">CSV</button>
+      </p>
+      <p id="联系人状态">尚未读取</p>
+      <h2>筛选</h2>
+      <label>搜索 <input id="联系人搜索" type="text" autocomplete="off" placeholder="姓名、号码、地区、邮箱、业务员、备注"></label>
+      <p>
+        <button type="button" id="联系人上一页">上一页</button>
+        <span id="联系人页码">第 1 页</span>
+        <button type="button" id="联系人下一页">下一页</button>
+      </p>
+      <h2>列表</h2>
+      <ul id="联系人列表"></ul>
+    </div>
+    <div id="翻译区" hidden>
+      <p id="翻译状态">点保存接口或翻译后，这里会改字。</p>
+      <div class="格">
+        <label>接口地址 <input id="接口地址" type="text" value="https://api.deepseek.com/chat/completions" autocomplete="off" spellcheck="false"></label>
+        <label>接口钥匙 <input id="接口钥匙" type="password" autocomplete="off"></label>
+      </div>
+      <p>
+        <button type="button" id="保存接口">保存接口</button>
+        <button type="button" id="读取翻译">读取</button>
+        <button type="button" id="直译模式">直译</button>
+        <button type="button" id="回复模式">对话回复</button>
+      </p>
+      <div class="语言行">
+        <label>原文语言 <input id="源语言" type="text" value="自动"></label>
+        <button type="button" id="对调语言">对调</button>
+        <label>译文语言 <input id="目标语言" type="text" value="中文"></label>
+      </div>
+      <div id="回复部件" class="格" hidden>
+        <label>人设 <select id="译人设"><option>如实翻译</option><option>简短礼貌</option><option>客服专员</option></select></label>
+        <label>语气 <select id="译语气"><option>默认</option><option>友好</option><option>正式</option><option>简短</option><option>热情</option></select></label>
+        <label>情绪 <select id="译情景"><option>平静</option><option>少言</option><option>共情</option><option>热情</option></select></label>
+        <label>表情 <select id="译表情"><option>不用</option><option>少量</option><option>自然</option></select></label>
+      </div>
+      <div class="双栏">
+        <section class="块">
+          <div class="栏头"><span id="原文标题">原文</span><span><button type="button" class="主" id="开始翻译">翻译</button> <span id="字数">0</span> 字 <button type="button" id="清空原文">清空</button></span></div>
+          <textarea id="原文"></textarea>
+        </section>
+        <section class="块">
+          <div class="栏头"><span id="译文标题">译文</span><button type="button" id="复制译文">复制</button></div>
+          <pre id="译文"></pre>
+        </section>
+      </div>
+      <p>
+        <button type="button" id="框选翻译">框选翻译</button>
+        <button type="button" id="并排对照">并排对照</button>
+        <button type="button" id="复制原文">复制原文</button>
+        <button type="button" id="复制截图">复制截图</button>
+      </p>
+      <ul id="翻译历史"></ul>
+    </div>
+    <div id="对话区" hidden>
+      <p id="对话状态">点读取后，这里会列出本机对话。</p>
+      <label>搜索 <input id="搜索词" type="text" autocomplete="off"></label>
+      <p>
+        <button type="button" id="读取对话">读取</button>
+        <button type="button" id="搜索对话">搜索</button>
+      </p>
+      <label>标题 <input id="对话标题" type="text" autocomplete="off"></label>
+      <label>参与人 <input id="参与人" type="text" autocomplete="off"></label>
+      <p><button type="button" id="新建对话">新建对话</button></p>
+      <ul id="对话列表"></ul>
+      <p id="当前这场">还没有打开对话。先新建，或点下面列表里的一场。</p>
+      <label>我看的语言 <input id="我的语言" type="text" value="中文" autocomplete="off"></label>
+      <label>发给对方的语言 <input id="对方语言" type="text" placeholder="默认用对方刚才的语言" autocomplete="off"></label>
+      <div class="格">
+        <label>人设 <select id="人设选择"></select></label>
+        <label>语气 <select id="话语气"><option>友好</option><option>正式</option><option>简短</option><option>热情</option></select></label>
+        <label>情绪 <select id="话情景"><option>平静</option><option>少言</option><option>共情</option><option>热情</option></select></label>
+        <label>表情 <select id="话表情"><option>不用</option><option>少量</option><option>自然</option></select></label>
+      </div>
+      <label>说话人 <select id="说话人"></select></label>
+      <label>回复给 <select id="回复给"></select></label>
+      <label>客户消息 <textarea id="一句" placeholder="贴上对方发来的那句"></textarea></label>
+      <label><input id="压缩旧对话" type="checkbox"> 压缩更早的内容。只留最近的联系人和最近三十句。再往前要重新翻译，重新计费。</label>
+      <p>
+        <button type="button" id="记下">记下</button>
+        <button type="button" id="自动回复">快捷回复</button>
+        <span>写进右边输入框，发送要你自己点。</span>
+        <button type="button" id="语音转文字">语音转文字</button>
+      </p>
+      <ul id="对话消息"></ul>
+    </div>
+    <div id="人设区" hidden>
+      <p id="人设状态">点读取后，这里会放预设。</p>
+      <p>
+        <button type="button" id="读取人设">读取</button>
+        <button type="button" id="新增人设">新增人设</button>
+      </p>
+      <label>名称 <input id="人设名" type="text" autocomplete="off"></label>
+      <label>说明 <textarea id="人设说明"></textarea></label>
+      <ul id="人设列表"></ul>
+    </div>
+    <div id="令牌区" hidden>
+      <p>这些色块读的是现在的主题。拖调色台时会跟着变。</p>
+      <div id="色板"></div>
+    </div>
+    <div id="设置区" hidden>
+      <fieldset>
+        <legend>配色</legend>
+        <label><input type="radio" name="主题" value="浅色" checked>浅色</label>
+        <label><input type="radio" name="主题" value="深色">深色</label>
+      </fieldset>
+      <fieldset>
+        <legend>字号</legend>
+        <label><input type="radio" name="字号" value="小">小</label>
+        <label><input type="radio" name="字号" value="适中" checked>适中</label>
+        <label><input type="radio" name="字号" value="大">大</label>
+      </fieldset>
+      <h2>安全中心</h2>
+      <p id="安全状态">这里只看本软件自己的数据。不改防火墙，不关远程桌面，不结束别的进程。</p>
+      <p><button type="button" id="查看保护">查看保护</button></p>
+      <ul id="安全列表"></ul>
+      <h2>快捷键</h2>
+      <p id="设置状态">配色和字号存在本机。备份时再填一次开柜时的恢复码，不上传。</p>
+      <label>备份码 <input id="备份码" type="password" autocomplete="off"></label>
+      <p>
+        <button type="button" id="读取记录">读取记录</button>
+        <button type="button" id="备份柜子">备份到我选的位置</button>
+      </p>
+      <ul id="审计列表"></ul>
+      <h2>全局快捷键</h2>
+      <ul class="快捷表">
+        <li><span>首页</span><kbd>Alt+H</kbd></li>
+        <li><span>翻译</span><kbd>Alt+T</kbd></li>
+        <li><span>真实桥接</span><kbd>Alt+B</kbd></li>
+        <li><span>软件接入</span><kbd>Alt+A</kbd></li>
+        <li><span>人设管理</span><kbd>Alt+N</kbd></li>
+        <li><span>号码底库</span><kbd>Alt+U</kbd></li>
+        <li><span>历史记录</span><kbd>Alt+Y</kbd></li>
+        <li><span>设置</span><kbd>Alt+,</kbd></li>
+        <li><span>打开这份快捷键表</span><kbd>Alt+.</kbd> <kbd>Alt+/</kbd></li>
+        <li><span>六个页面仍可用</span><kbd>Alt+1</kbd> 到 <kbd>Alt+6</kbd></li>
+        <li><span>会员套餐、客服充值</span><kbd>不接</kbd></li>
+        <li><span>AI 实验室、语音克隆、影像换脸</span><kbd>不接</kbd></li>
+        <li><span>模拟收到消息</span><kbd>不接</kbd></li>
+        <li><span>发送仍由你自己点，不设代发键</span><kbd>不做</kbd></li>
+      </ul>
+    </div>
+  </main>
+  </div>
+</div>
+<script>
+(function () {
+  var 页面 = ["工作台", "联系人", "翻译", "对话", "人设", "设置", "令牌"];
+  var 说明 = {
+    工作台: "点一次之后，译文写在右边原句下面。新句子会自己出现。快捷回复只放进输入框，发送要你自己点。",
+    联系人: "联系人在本机柜子里。点导入后选 示例联系人.csv，再点确定。",
+    翻译: "框选后，只有这一小块图发给你保存的接口。点浮层上的字，可在译文和原文之间切换。",
+    对话: "对方的话会译成「我看的语言」。你写的话默认译成对方刚才的语言，也可以另填。只写进本机这场对话。",
+    人设: "先有两个预设。可以再新增。说明只留在本机柜子里。",
+    设置: "配色、字号、快捷键和安全中心在这里。安全中心只保护本软件自己的数据。",
+    令牌: "色块跟着当前主题。右上角调色台改完，这里一起变。"
+  };
+  var 色名 = [["background", "背景"], ["foreground", "文字"], ["surface", "卡片"], ["surface-2", "次层"], ["primary", "主色"], ["accent", "强调"], ["secondary", "次要"], ["destructive", "危险"], ["success", "成功"], ["warning", "警告"], ["muted", "弱背景"], ["muted-foreground", "弱文字"], ["border", "边框"], ["sidebar", "侧栏"], ["sidebar-accent", "选中"], ["点缀", "点缀"]];
+  var 套名 = ["冰川", "蒂芙尼", "海洋", "青瓷", "紫罗兰", "赛博", "马卡龙", "鼠尾草", "Kali", "香芋", "Arch"];
+  var 当前套 = "冰川";
+  var 色框 = {底: "色底", 字: "色字", 栏: "色栏", 主: "色主", 选: "色选"};
+  var 正在应用 = false;
+  var 微调 = null;
+  var 当前名 = "首页";
+
+  function 显示(名称, 标题) {
+    if (页面.indexOf(名称) < 0) return;
+    if (标题) 当前名 = 标题;
+    else {
+      var 找到 = document.querySelector('nav button[data-页="' + 名称 + '"]');
+      if (找到) 当前名 = 找到.getAttribute("data-名") || 名称;
+    }
+    document.getElementById("标题").textContent = 当前名;
+    document.getElementById("说明").textContent = 说明[名称];
+    document.getElementById("工作台区").hidden = 名称 !== "工作台";
+    document.getElementById("设置区").hidden = 名称 !== "设置";
+    document.getElementById("联系人区").hidden = 名称 !== "联系人";
+    document.getElementById("翻译区").hidden = 名称 !== "翻译";
+    document.getElementById("对话区").hidden = 名称 !== "对话";
+    document.getElementById("人设区").hidden = 名称 !== "人设";
+    document.getElementById("令牌区").hidden = 名称 !== "令牌";
+    if (名称 === "令牌") 画令牌();
+    var 按钮 = document.querySelectorAll("nav button");
+    for (var i = 0; i < 按钮.length; i++) {
+      if (按钮[i].getAttribute("data-名") === 当前名) {
+        按钮[i].setAttribute("aria-current", "page");
+      } else {
+        按钮[i].removeAttribute("aria-current");
+      }
+    }
+  }
+
+  function 当前色() {
+    var 色 = {};
+    for (var 键 in 色框) {
+      色[键] = document.getElementById(色框[键]).value;
+    }
+    return 色;
+  }
+
+  function 涂色(色) {
+    if (!色) return;
+    var 根 = document.documentElement;
+    for (var 键 in 色框) {
+      if (!色[键]) continue;
+      根.style.setProperty("--" + 键, 色[键]);
+      var 框 = document.getElementById(色框[键]);
+      if (框) 框.value = 色[键];
+    }
+    if (!document.getElementById("令牌区").hidden) 画令牌();
+  }
+
+  function 画令牌() {
+    var 板 = document.getElementById("色板");
+    var 根 = getComputedStyle(document.documentElement);
+    板.textContent = "";
+    for (var i = 0; i < 色名.length; i++) {
+      var 行 = document.createElement("div");
+      行.className = "色块";
+      var 块 = document.createElement("i");
+      块.style.background = 根.getPropertyValue("--" + 色名[i][0]).trim();
+      var 字 = document.createElement("span");
+      字.textContent = 色名[i][1];
+      行.appendChild(块);
+      行.appendChild(字);
+      板.appendChild(行);
+    }
+  }
+
+  function 标套(名称) {
+    if (套名.indexOf(名称) < 0) 名称 = "冰川";
+    当前套 = 名称;
+    document.documentElement.setAttribute("data-套", 名称);
+    var 钮 = document.querySelectorAll("#套列表 button");
+    for (var i = 0; i < 钮.length; i++) {
+      if (钮[i].getAttribute("data-套") === 名称) 钮[i].setAttribute("aria-pressed", "true");
+      else 钮[i].removeAttribute("aria-pressed");
+    }
+  }
+
+  function 清微调() {
+    var 根 = document.documentElement;
+    for (var 键 in 色框) 根.style.removeProperty("--" + 键);
+  }
+
+  function 应用界面(主题, 字号, 色, 套) {
+    正在应用 = true;
+    document.documentElement.setAttribute("data-主题", 主题);
+    document.documentElement.setAttribute("data-字号", 字号);
+    标套(套 || 当前套);
+    var 主题钮 = document.querySelector('input[name="主题"][value="' + 主题 + '"]');
+    var 字号钮 = document.querySelector('input[name="字号"][value="' + 字号 + '"]');
+    if (主题钮) 主题钮.checked = true;
+    if (字号钮) 字号钮.checked = true;
+    清微调();
+    微调 = 色 && 色.底 ? 色 : null;
+    if (微调) 涂色(微调);
+    正在应用 = false;
+  }
+
+  function 收集并保存() {
+    if (正在应用) return;
+    var 主题 = document.querySelector('input[name="主题"]:checked');
+    var 字号 = document.querySelector('input[name="字号"]:checked');
+    if (!主题 || !字号) return;
+    var 色 = 微调 || {};
+    应用界面(主题.value, 字号.value, 色, 当前套);
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ui;
+    if (通道) {
+      通道.postMessage(JSON.stringify({主题: 主题.value, 字号: 字号.value, 套: 当前套, 色: 色}));
+    }
+  }
+
+  document.querySelector("nav").addEventListener("click", function (事件) {
+    var 目标 = 事件.target;
+    while (目标 && 目标.tagName !== "BUTTON") 目标 = 目标.parentNode;
+    if (!目标) return;
+    if (目标.getAttribute("data-停") === "1") {
+      document.getElementById("标题").textContent = 目标.getAttribute("data-名") || "";
+      document.getElementById("说明").textContent = "这个入口留在原来的侧栏里。这一版不接实验室、换脸和收款。";
+      return;
+    }
+    显示(目标.getAttribute("data-页"), 目标.getAttribute("data-名"));
+  });
+  document.getElementById("打开调色").addEventListener("click", function () {
+    var 台 = document.getElementById("调色台");
+    台.hidden = !台.hidden;
+  });
+  document.getElementById("调色台").addEventListener("input", function (事件) {
+    if (!事件.target || 事件.target.type !== "color") return;
+    微调 = 当前色();
+    涂色(微调);
+  });
+  document.getElementById("保存调色").addEventListener("click", 收集并保存);
+  document.getElementById("套列表").addEventListener("click", function (事件) {
+    var 目标 = 事件.target;
+    if (!目标 || !目标.getAttribute) return;
+    var 名称 = 目标.getAttribute("data-套");
+    if (!名称) return;
+    微调 = null;
+    标套(名称);
+    清微调();
+    收集并保存();
+  });
+  document.getElementById("恢复调色").addEventListener("click", function () {
+    微调 = null;
+    标套("冰川");
+    清微调();
+    收集并保存();
+  });
+
+  document.getElementById("设置区").addEventListener("change", 收集并保存);
+
+  function 已打开() {
+    return document.body.getAttribute("data-已开") === "1";
+  }
+
+  function 若要恢复(状态) {
+    if (!状态 || 状态.indexOf("需要二次验证") !== 0) return;
+    document.body.removeAttribute("data-已开");
+    document.body.setAttribute("data-要恢复", "1");
+    document.getElementById("开柜恢复行").hidden = false;
+    document.getElementById("开柜状态").textContent = 状态;
+  }
+
+  document.getElementById("打开柜子").addEventListener("click", function () {
+    var 状态 = document.getElementById("开柜状态");
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ui;
+    var 口令 = document.getElementById("开柜口令").value;
+    var 恢复码 = document.getElementById("开柜恢复").value;
+    if (!通道) {
+      状态.textContent = "请关掉这个窗口，重新打开后再点。";
+      return;
+    }
+    if (!口令 && document.body.getAttribute("data-要恢复") !== "1") {
+      状态.textContent = "请填写口令";
+      return;
+    }
+    状态.textContent = "正在打开，请稍等。";
+    通道.postMessage(JSON.stringify({动作: "打开柜子", 口令: 口令, 恢复码: 恢复码}));
+    document.getElementById("开柜口令").value = "";
+    document.getElementById("开柜恢复").value = "";
+  });
+  window.显示开柜 = function (数据) {
+    var 状态 = document.getElementById("开柜状态");
+    if (!数据 || !数据.status) {
+      状态.textContent = "没有读到结果";
+      return;
+    }
+    状态.textContent = 数据.status;
+    if (数据.status.indexOf("需要二次验证") === 0) {
+      若要恢复(数据.status);
+      return;
+    }
+    if (数据.status.indexOf("已打开") === 0) {
+      document.body.setAttribute("data-已开", "1");
+      document.body.removeAttribute("data-要恢复");
+      document.getElementById("开柜恢复行").hidden = true;
+    }
+  };
+
+  function 发送联系人(动作) {
+    var 状态 = document.getElementById("联系人状态");
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.contacts;
+    if (!通道) return;
+    if (!已打开()) {
+      状态.textContent = "请先填写口令并打开。";
+      return;
+    }
+    状态.textContent = "正在处理，请稍等。";
+    通道.postMessage(JSON.stringify({动作: 动作}));
+  }
+
+  var 联系人全表 = [];
+  var 联系人页 = 0;
+  var 联系人每页 = 50;
+  var 联系人栏 = [
+    ["号码", "phone"],
+    ["姓名", "name"],
+    ["地区", "region"],
+    ["邮箱", "email"],
+    ["性别", "gender"],
+    ["出生日期", "birthDate"],
+    ["状态", "status"],
+    ["平台", "platform"],
+    ["加好友平台", "friendPlatforms"],
+    ["导入日期", "importDate"],
+    ["加好友日期", "friendAddDate"],
+    ["下次跟进", "nextFollowUp"],
+    ["业务员", "salesperson"],
+    ["分组", "group"],
+    ["进展", "progress"],
+    ["意向", "intention"],
+    ["备注", "note"],
+    ["是否成交", "closedDeal"]
+  ];
+
+  function 联系人原文(人) {
+    var 段 = [];
+    for (var i = 0; i < 联系人栏.length; i++) {
+      var 值 = 人[联系人栏[i][1]];
+      if (联系人栏[i][1] === "friendPlatforms" && 值 && 值.join) 值 = 值.join("|");
+      if (联系人栏[i][1] === "closedDeal") 值 = 值 ? "是" : "否";
+      段.push(联系人栏[i][0] + " " + (值 || ""));
+    }
+    return 段.join("  ");
+  }
+
+  function 画联系人() {
+    var 列表 = document.getElementById("联系人列表");
+    var 词 = (document.getElementById("联系人搜索").value || "").replace(/^\s+|\s+$/g, "");
+    var 筛过 = [];
+    for (var i = 0; i < 联系人全表.length; i++) {
+      var 行文 = 联系人原文(联系人全表[i]);
+      if (词 && 行文.indexOf(词) < 0) continue;
+      筛过.push(联系人全表[i]);
+    }
+    var 页数 = Math.max(1, Math.ceil(筛过.length / 联系人每页));
+    if (联系人页 >= 页数) 联系人页 = 页数 - 1;
+    if (联系人页 < 0) 联系人页 = 0;
+    列表.textContent = "";
+    var 起 = 联系人页 * 联系人每页;
+    for (var j = 起; j < 筛过.length && j < 起 + 联系人每页; j++) {
+      var 项 = document.createElement("li");
+      项.textContent = 联系人原文(筛过[j]);
+      列表.appendChild(项);
+    }
+    document.getElementById("联系人页码").textContent = "第 " + (联系人页 + 1) + " / " + 页数 + " 页，共 " + 筛过.length + " 条";
+  }
+
+  window.显示联系人 = function (数据) {
+    var 状态 = document.getElementById("联系人状态");
+    if (!数据 || !数据.status) {
+      状态.textContent = "没有读到结果";
+      return;
+    }
+    状态.textContent = 数据.status;
+    若要恢复(数据.status);
+    if (数据.status.indexOf("需要二次验证") === 0) return;
+    if (数据.contacts) 联系人全表 = 数据.contacts;
+    画联系人();
+  };
+
+  document.getElementById("联系人搜索").addEventListener("input", function () {
+    联系人页 = 0;
+    画联系人();
+  });
+  document.getElementById("联系人上一页").addEventListener("click", function () {
+    联系人页 -= 1;
+    画联系人();
+  });
+  document.getElementById("联系人下一页").addEventListener("click", function () {
+    联系人页 += 1;
+    画联系人();
+  });
+
+  document.getElementById("导入").addEventListener("click", function () { 发送联系人("导入"); });
+  document.getElementById("导出").addEventListener("click", function () { 发送联系人("导出"); });
+
+  function 发送翻译(动作) {
+    var 状态 = document.getElementById("翻译状态");
+    var 地址 = document.getElementById("接口地址").value;
+    var 钥匙 = document.getElementById("接口钥匙").value;
+    var 原文 = document.getElementById("原文").value;
+    var 源语言 = document.getElementById("源语言").value;
+    var 目标语言 = document.getElementById("目标语言").value;
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.translate;
+    if (!通道) {
+      状态.textContent = "请关掉这个窗口，重新打开后再点。";
+      return;
+    }
+    var 本机 = 动作 === "并排" || 动作 === "复制原文" || 动作 === "复制译文" || 动作 === "复制截图";
+    if (!本机 && !已打开()) {
+      状态.textContent = "请先填写口令并打开。";
+      return;
+    }
+    if (动作 === "保存接口" && !钥匙) {
+      状态.textContent = "请填写接口钥匙";
+      return;
+    }
+    if (动作 === "翻译" && !原文.replace(/^\s+|\s+$/g, "")) {
+      状态.textContent = "请填写原文";
+      return;
+    }
+    if (动作 === "框选") 状态.textContent = "请按住鼠标拖出一个框，松开后开始识别。按 Esc 取消。";
+    else if (本机) 状态.textContent = "正在处理。";
+    else 状态.textContent = 动作 === "翻译" ? "正在翻译，请稍等。" : "正在处理，请稍等。";
+    var 消息 = {动作: 动作};
+    if (动作 === "保存接口") {
+      消息.地址 = 地址;
+      消息.钥匙 = 钥匙;
+    }
+    if (动作 === "翻译" || 动作 === "框选") {
+      消息.原文 = 原文;
+      消息.源语言 = 源语言;
+      消息.目标语言 = 目标语言;
+      var 语气 = document.getElementById("译语气").value;
+      var 表情 = document.getElementById("译表情").value;
+      if (!document.getElementById("回复部件").hidden && 语气 && 语气 !== "默认") {
+        消息.语气 = 表情 === "不用" ? 语气 : 语气 + "，表情" + 表情;
+      }
+    }
+    通道.postMessage(JSON.stringify(消息));
+    if (动作 === "保存接口") document.getElementById("接口钥匙").value = "";
+  }
+
+  window.显示翻译 = function (数据) {
+    var 状态 = document.getElementById("翻译状态");
+    var 译文 = document.getElementById("译文");
+    var 历史 = document.getElementById("翻译历史");
+    document.getElementById("接口钥匙").value = "";
+    if (!数据 || !数据.status) {
+      状态.textContent = "没有读到结果";
+      return;
+    }
+    状态.textContent = 数据.status;
+    若要恢复(数据.status);
+    if (typeof 数据.原文 === "string") document.getElementById("原文").value = 数据.原文;
+    if (数据.status.indexOf("需要二次验证") === 0) {
+      译文.textContent = "";
+      历史.textContent = "";
+      return;
+    }
+    if (数据.url) document.getElementById("接口地址").value = 数据.url;
+    if (typeof 数据.translation === "string") 译文.textContent = 数据.translation;
+    if (!数据.history) return;
+    历史.textContent = "";
+    var 记录 = 数据.history;
+    for (var i = 记录.length - 1; i >= 0; i--) {
+      var 项 = document.createElement("li");
+      项.textContent = 记录[i].text + " → " + 记录[i].translation;
+      历史.appendChild(项);
+    }
+  };
+
+  document.getElementById("直译模式").addEventListener("click", function () {
+    document.getElementById("回复部件").hidden = true;
+    document.getElementById("原文标题").textContent = "原文";
+    document.getElementById("译文标题").textContent = "译文";
+    document.getElementById("开始翻译").textContent = "翻译";
+  });
+  document.getElementById("回复模式").addEventListener("click", function () {
+    document.getElementById("回复部件").hidden = false;
+    document.getElementById("原文标题").textContent = "客户消息";
+    document.getElementById("译文标题").textContent = "回复草稿";
+    document.getElementById("开始翻译").textContent = "生成";
+  });
+  document.getElementById("清空原文").addEventListener("click", function () {
+    document.getElementById("原文").value = "";
+    document.getElementById("字数").textContent = "0";
+  });
+  document.getElementById("对调语言").addEventListener("click", function () {
+    var 源 = document.getElementById("源语言");
+    var 目标 = document.getElementById("目标语言");
+    if (源.value === "自动") return;
+    var 暂 = 源.value;
+    源.value = 目标.value;
+    目标.value = 暂;
+  });
+  document.getElementById("原文").addEventListener("input", function () {
+    document.getElementById("字数").textContent = String(this.value.length);
+  });
+  document.getElementById("保存接口").addEventListener("click", function () { 发送翻译("保存接口"); });
+  document.getElementById("读取翻译").addEventListener("click", function () { 发送翻译("读取"); });
+  document.getElementById("开始翻译").addEventListener("click", function () { 发送翻译("翻译"); });
+  document.getElementById("框选翻译").addEventListener("click", function () { 发送翻译("框选"); });
+  document.getElementById("并排对照").addEventListener("click", function () { 发送翻译("并排"); });
+  document.getElementById("复制原文").addEventListener("click", function () { 发送翻译("复制原文"); });
+  document.getElementById("复制译文").addEventListener("click", function () { 发送翻译("复制译文"); });
+  document.getElementById("复制截图").addEventListener("click", function () { 发送翻译("复制截图"); });
+
+  var 当前对话 = "";
+
+  function 发送对话(动作) {
+    var 来自人设 = 动作 === "读取人设" || 动作 === "新增人设";
+    var 状态 = document.getElementById(来自人设 ? "人设状态" : "对话状态");
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.talk;
+    if (!通道) {
+      状态.textContent = "请关掉这个窗口，重新打开后再点。";
+      return;
+    }
+    if (!已打开()) {
+      状态.textContent = "请先填写口令并打开。";
+      return;
+    }
+    if (动作 === "记下" && !当前对话) {
+      状态.textContent = "先点列表里的一场对话，再记。";
+      return;
+    }
+    if (动作 === "记下" && !document.getElementById("说话人").value) {
+      状态.textContent = "先点开一场对话。说话人要从这场的名单里选。";
+      return;
+    }
+    if (动作 === "自动回复") {
+      状态.textContent = "正在对上右边这场聊天。记录只留在本机。";
+    }
+    if (动作 === "语音转文字") 状态.textContent = "请选择本机语音文件。声音不会发出去。";
+    else 状态.textContent = "正在处理，请稍等。";
+    var 人设 = document.getElementById("人设选择");
+    通道.postMessage(JSON.stringify({
+      动作: 动作,
+      搜索词: document.getElementById("搜索词").value,
+      标题: document.getElementById("对话标题").value,
+      参与人: document.getElementById("参与人").value,
+      对话: 当前对话,
+      谁: document.getElementById("说话人").value,
+      回复给: document.getElementById("回复给").value,
+      内容: document.getElementById("一句").value,
+      人设: 人设.options.length ? 人设.options[人设.selectedIndex].value : "",
+      人设名: document.getElementById("人设名").value,
+      人设说明: document.getElementById("人设说明").value,
+      我的语言: document.getElementById("我的语言").value || "中文",
+      对方语言: document.getElementById("对方语言").value,
+      压缩: document.getElementById("压缩旧对话").checked
+    }));
+  }
+
+  function 填人设(人们) {
+    var 选择 = document.getElementById("人设选择");
+    var 列表 = document.getElementById("人设列表");
+    var 原来 = 选择.value;
+    选择.textContent = "";
+    列表.textContent = "";
+    for (var i = 0; i < 人们.length; i++) {
+      var 项 = document.createElement("option");
+      项.value = 人们[i].name;
+      项.textContent = 人们[i].name;
+      选择.appendChild(项);
+      var 行 = document.createElement("li");
+      行.textContent = 人们[i].name + "  " + 人们[i].note;
+      列表.appendChild(行);
+    }
+    if (原来) 选择.value = 原来;
+  }
+
+  function 填对话列表(对话们) {
+    var 列表 = document.getElementById("对话列表");
+    列表.textContent = "";
+    for (var i = 0; i < 对话们.length; i++) {
+      var 钮 = document.createElement("button");
+      钮.type = "button";
+      钮.textContent = 对话们[i].title + "  " + (对话们[i].people || []).join("、");
+      钮.setAttribute("data-对话", 对话们[i].id);
+      钮.setAttribute("data-人", (对话们[i].people || []).join("\n"));
+      列表.appendChild(document.createElement("li")).appendChild(钮);
+    }
+  }
+
+  function 填这场的人(人们) {
+    var 说话 = document.getElementById("说话人");
+    var 回复 = document.getElementById("回复给");
+    var 原说 = 说话.value;
+    var 原回 = 回复.value;
+    说话.textContent = "";
+    回复.textContent = "";
+    var 可记 = ["我"];
+    for (var i = 0; i < 人们.length; i++) {
+      if (人们[i] && 人们[i] !== "我") 可记.push(人们[i]);
+      if (!人们[i]) continue;
+      var 回项 = document.createElement("option");
+      回项.value = 人们[i];
+      回项.textContent = 人们[i];
+      回复.appendChild(回项);
+    }
+    for (var j = 0; j < 可记.length; j++) {
+      var 说项 = document.createElement("option");
+      说项.value = 可记[j];
+      说项.textContent = 可记[j];
+      说话.appendChild(说项);
+    }
+    if (原说) 说话.value = 原说;
+    if (原回) 回复.value = 原回;
+    var 说明 = document.getElementById("当前这场");
+    说明.textContent = 人们.length
+      ? "这场对话里的人：" + 人们.join("、") + "。记下可以选「我」或他们。快捷回复只能选他们，草稿放进右边输入框，发送要你自己点。"
+      : "这场对话里还没有人。请重新新建，参与人填对方的名字。";
+  }
+
+  function 填消息(对话) {
+    if (!对话) return;
+    当前对话 = 对话.id || 当前对话;
+    填这场的人(对话.people || []);
+    var 列表 = document.getElementById("对话消息");
+    列表.textContent = "";
+    var 消息 = 对话.messages || [];
+    for (var i = 0; i < 消息.length; i++) {
+      var 项 = document.createElement("li");
+      var 文 = 消息[i].who + "： " + 消息[i].text;
+      if (消息[i].translation && 消息[i].who === "我") {
+        文 += "\n发给对方" + (消息[i].into ? "（" + 消息[i].into + "）" : "") + "： " + 消息[i].translation;
+      } else if (消息[i].translation) {
+        文 += "\n译成" + (消息[i].into || "我的语言") + "： " + 消息[i].translation;
+      } else if (消息[i].who === "我" && 消息[i].into) {
+        文 += "\n这句是发给对方的" + 消息[i].into;
+      }
+      项.textContent = 文;
+      列表.appendChild(项);
+    }
+  }
+
+  window.显示对话 = function (数据) {
+    var 对话状态 = document.getElementById("对话状态");
+    var 人设状态 = document.getElementById("人设状态");
+    if (!数据 || !数据.status) {
+      对话状态.textContent = "没有读到结果";
+      人设状态.textContent = "没有读到结果";
+      return;
+    }
+    对话状态.textContent = 数据.status;
+    人设状态.textContent = 数据.status;
+    若要恢复(数据.status);
+    if (数据.status.indexOf("需要二次验证") === 0) return;
+    if (数据.文字) document.getElementById("一句").value = 数据.文字;
+    if (数据.personas) 填人设(数据.personas);
+    if (数据.chats) 填对话列表(数据.chats);
+    if (数据.chat) 填消息(数据.chat);
+    if (数据.对方语言) {
+      var 对方框 = document.getElementById("对方语言");
+      if (对方框 && !对方框.value) 对方框.placeholder = "默认：" + 数据.对方语言;
+    }
+  };
+
+  document.getElementById("读取对话").addEventListener("click", function () { 发送对话("读取"); });
+  document.getElementById("搜索对话").addEventListener("click", function () { 发送对话("搜索"); });
+  document.getElementById("新建对话").addEventListener("click", function () { 发送对话("新建"); });
+  document.getElementById("记下").addEventListener("click", function () { 发送对话("记下"); });
+  document.getElementById("自动回复").addEventListener("click", function () { 发送对话("自动回复"); });
+  document.getElementById("语音转文字").addEventListener("click", function () { 发送对话("语音"); });
+  document.getElementById("读取人设").addEventListener("click", function () { 发送对话("读取人设"); });
+  document.getElementById("新增人设").addEventListener("click", function () { 发送对话("新增人设"); });
+  document.getElementById("对话列表").addEventListener("click", function (事件) {
+    var 目标 = 事件.target;
+    if (!目标.getAttribute) return;
+    var 编号 = 目标.getAttribute("data-对话");
+    if (!编号) return;
+    当前对话 = 编号;
+    填这场的人((目标.getAttribute("data-人") || "").split("\n").filter(function (名字) { return 名字; }));
+    发送对话("打开");
+  });
+
+  function 发送设置(动作) {
+    var 状态 = document.getElementById("设置状态");
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ui;
+    if (!通道) {
+      状态.textContent = "请关掉这个窗口，重新打开后再点。";
+      return;
+    }
+    if (!已打开()) {
+      状态.textContent = "请先填写口令并打开。";
+      return;
+    }
+    var 备份码 = "";
+    if (动作 === "备份") {
+      备份码 = document.getElementById("备份码").value;
+      if (!备份码) {
+        状态.textContent = "请填写备份码";
+        return;
+      }
+    }
+    状态.textContent = "正在处理，请稍等。";
+    通道.postMessage(JSON.stringify({
+      动作: 动作,
+      备份码: 备份码
+    }));
+    document.getElementById("备份码").value = "";
+  }
+  document.getElementById("查看保护").addEventListener("click", function () { 发送设置("查看保护"); });
+  document.getElementById("读取记录").addEventListener("click", function () { 发送设置("读取记录"); });
+  document.getElementById("备份柜子").addEventListener("click", function () { 发送设置("备份"); });
+  window.显示设置 = function (数据) {
+    var 状态 = document.getElementById("设置状态");
+    var 列表 = document.getElementById("审计列表");
+    if (!数据 || !数据.status) {
+      状态.textContent = "没有读到结果";
+      return;
+    }
+    状态.textContent = 数据.status;
+    若要恢复(数据.status);
+    if (数据.lines) {
+      var 安全 = document.getElementById("安全列表");
+      安全.textContent = "";
+      for (var k = 0; k < 数据.lines.length; k++) {
+        var 条 = document.createElement("li");
+        条.textContent = 数据.lines[k];
+        安全.appendChild(条);
+      }
+    }
+    if (!数据.audit) return;
+    列表.textContent = "";
+    for (var i = 0; i < 数据.audit.length; i++) {
+      var 项 = 数据.audit[i];
+      var 行 = document.createElement("li");
+      行.textContent = (项.time || "") + "  " + (项.action || "") + "  " + (项.count || 0);
+      列表.appendChild(行);
+    }
+  };
+
+  document.getElementById("打开登录").addEventListener("click", function () {
+    var 状态 = document.getElementById("登录状态");
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ui;
+    if (!通道) {
+      状态.textContent = "请关掉这个窗口，重新打开后再点。";
+      return;
+    }
+    状态.textContent = "正在本窗口打开 WhatsApp 的页面。";
+    通道.postMessage(JSON.stringify({ 动作: "官方登录" }));
+  });
+  document.getElementById("打开电报").addEventListener("click", function () {
+    var 状态 = document.getElementById("登录状态");
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ui;
+    if (!通道) {
+      状态.textContent = "请关掉这个窗口，重新打开后再点。";
+      return;
+    }
+    状态.textContent = "正在本窗口打开电报自己的页面。";
+    通道.postMessage(JSON.stringify({ 动作: "打开电报" }));
+  });
+  document.getElementById("最近对话").addEventListener("click", function () {
+    var 状态 = document.getElementById("登录状态");
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ui;
+    if (!通道) {
+      状态.textContent = "请关掉这个窗口，重新打开后再点。";
+      return;
+    }
+    if (!已打开()) {
+      状态.textContent = "请先填写口令并打开。";
+      return;
+    }
+    状态.textContent = "正在列出本机最近对话。";
+    通道.postMessage(JSON.stringify({动作: "最近对话"}));
+  });
+  document.getElementById("最近列表").addEventListener("click", function (事件) {
+    var 目标 = 事件.target;
+    if (!目标.getAttribute) return;
+    var 编号 = 目标.getAttribute("data-对话");
+    if (!编号) return;
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ui;
+    if (!通道) return;
+    if (!已打开()) return;
+    通道.postMessage(JSON.stringify({
+      动作: "打开最近",
+      对话: 编号
+    }));
+  });
+  document.getElementById("翻译页面").addEventListener("click", function () {
+    var 状态 = document.getElementById("登录状态");
+    var 通道 = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ui;
+    if (!通道) {
+      状态.textContent = "请关掉这个窗口，重新打开后再点。";
+      return;
+    }
+    if (!已打开()) {
+      状态.textContent = "请先填写口令并打开。";
+      return;
+    }
+    状态.textContent = "正在翻译右边看见的字。";
+    通道.postMessage(JSON.stringify({
+      动作: "翻译页面",
+      我的语言: document.getElementById("页语言").value || "中文"
+    }));
+  });
+  window.显示登录 = function (数据) {
+    var 状态 = document.getElementById("登录状态");
+    var 列表 = document.getElementById("页面消息");
+    if (!数据 || !数据.status) {
+      状态.textContent = "没有读到结果";
+      return;
+    }
+    状态.textContent = 数据.status;
+    若要恢复(数据.status);
+    if (数据.status.indexOf("需要二次验证") === 0) {
+      列表.textContent = "";
+      return;
+    }
+    if (数据.最近) {
+      var 最近 = document.getElementById("最近列表");
+      最近.textContent = "";
+      for (var j = 0; j < 数据.最近.length; j++) {
+        var 场 = 数据.最近[j];
+        var 条 = document.createElement("li");
+        条.textContent = (场.source || "") + "  " + (场.title || "");
+        条.setAttribute("data-对话", 场.id || "");
+        最近.appendChild(条);
+      }
+    }
+    if (!数据.句子) return;
+    列表.textContent = "";
+    for (var i = 0; i < 数据.句子.length; i++) {
+      var 项 = 数据.句子[i];
+      var 行 = document.createElement("li");
+      var 文 = (项.who || "对方") + "： " + (项.text || "");
+      if (项.translation) 文 += "\n译成" + (项.into || "中文") + "： " + 项.translation;
+      行.textContent = 文;
+      列表.appendChild(行);
+    }
+  };
+
+  document.addEventListener("keydown", function (事件) {
+    if (!事件.altKey || 事件.ctrlKey || 事件.metaKey || 事件.shiftKey) return;
+    var 键 = 事件.key.toLowerCase();
+    var 全局 = {
+      h: ["工作台", "首页"],
+      t: ["翻译", "翻译"],
+      b: ["工作台", "真实桥接"],
+      a: ["工作台", "软件接入"],
+      n: ["人设", "人设管理"],
+      u: ["联系人", "号码底库"],
+      y: ["翻译", "历史记录"],
+      ",": ["设置", "设置"],
+      ".": ["设置", "设置"],
+      "/": ["设置", "设置"]
+    };
+    if (全局[键]) {
+      事件.preventDefault();
+      显示(全局[键][0], 全局[键][1]);
+      return;
+    }
+    if (事件.key < "1" || 事件.key > "6") return;
+    事件.preventDefault();
+    显示(页面[Number(事件.key) - 1]);
+  });
+
+  window.切换页面 = function (序号) {
+    显示(页面[序号 - 1]);
+  };
+  window.应用界面 = 应用界面;
+
+  if (window.__界面) 应用界面(window.__界面.主题, window.__界面.字号, window.__界面.色, window.__界面.套);
+  显示("工作台");
+})();
+</script>
+</body>
+</html>
